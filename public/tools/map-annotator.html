@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>校园地图 · 路网标注器</title>
+<style>
+  :root { --red:#d43830; --ink:#2f2a26; --muted:#8d7a6b; --line:#e6d9cd; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:flex; font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif; color:var(--ink); background:#faf7f4; overflow:hidden; }
+  aside { width:320px; flex:0 0 320px; border-right:1px solid var(--line); padding:16px; overflow:auto; background:#fff; }
+  h1 { font-size:16px; margin:0 0 4px; }
+  h2 { font-size:12px; color:var(--muted); letter-spacing:1px; margin:18px 0 8px; font-weight:600; }
+  .hint { font-size:12px; color:var(--muted); line-height:1.7; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  button { font:inherit; font-size:13px; padding:7px 12px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; }
+  button:hover { border-color:#d9bda9; }
+  button.on { background:var(--red); border-color:var(--red); color:#fff; }
+  button.ghost { background:#faf5f1; }
+  input[type=text], input[type=number] { font:inherit; font-size:13px; padding:6px 8px; border:1px solid var(--line); border-radius:7px; width:100%; }
+  input[type=file] { font-size:12px; }
+  #stage { flex:1; position:relative; overflow:hidden; background:#efe9e2; cursor:default; }
+  #world { position:absolute; left:0; top:0; transform-origin:0 0; }
+  #world img { display:block; width:1080px; height:1920px; pointer-events:none; user-select:none; }
+  #overlay { position:absolute; left:0; top:0; width:1080px; height:1920px; }
+  .edge { stroke:#3c7dd9; stroke-width:3; opacity:.55; }
+  .edge.hl { stroke:var(--red); stroke-width:5; opacity:1; }
+  .node { cursor:pointer; }
+  .node circle { stroke:#fff; stroke-width:3; }
+  .poi circle { fill:var(--red); }
+  .junction circle { fill:#3c7dd9; }
+  .gate circle { fill:#2f9e44; }
+  .node.sel circle { stroke:#111; stroke-width:5; }
+  .node text { font-size:20px; fill:#222; paint-order:stroke; stroke:#fff; stroke-width:5px; stroke-linejoin:round; pointer-events:none; }
+  .status { position:absolute; left:12px; bottom:12px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12px; color:var(--muted); }
+  .list { font-size:12px; max-height:220px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:6px; }
+  .list div { padding:3px 4px; cursor:pointer; border-radius:5px; }
+  .list div:hover { background:#faf3ee; }
+  code { background:#f6efe9; padding:1px 4px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>路网标注器</h1>
+  <p class="hint">左键点击加节点 / 连边；拖动节点校正位置。滚轮缩放，空白处拖拽平移。</p>
+
+  <h2>模式</h2>
+  <div class="row">
+    <button data-mode="move" class="on">移动/拖动</button>
+    <button data-mode="poi">加店铺</button>
+    <button data-mode="junction">加路口</button>
+    <button data-mode="gate">加校门</button>
+    <button data-mode="edge">连边</button>
+    <button data-mode="del">删除</button>
+  </div>
+
+  <h2>比例尺</h2>
+  <div class="row" style="align-items:center">
+    <label style="flex:1">米 / 像素
+      <input id="mpp" type="number" step="0.001" min="0.01" max="5">
+    </label>
+  </div>
+  <p class="hint">用 400 米标准跑道标定：量出跑道内圈周长的像素长度 L，则 米/像素 = 400 / L。</p>
+
+  <h2>显示</h2>
+  <div class="row">
+    <button id="tglEdges" class="on">显示路网</button>
+    <button id="tglLabels" class="on">显示名称</button>
+    <button id="tglLen" class="ghost">显示边长</button>
+  </div>
+
+  <h2>数据</h2>
+  <div class="row">
+    <button id="export" class="on">导出 JSON</button>
+    <button id="import">导入 JSON</button>
+  </div>
+  <input id="file" type="file" accept=".json" hidden>
+  <div class="row">
+    <button id="clear" class="ghost">清空全部</button>
+  </div>
+
+  <h2>统计</h2>
+  <p class="hint" id="stat">—</p>
+  <div class="list" id="list"></div>
+  <p class="hint" style="margin-top:14px">导出的文件放到 <code>lib/campus-graph.json</code>，我再接进页面。</p>
+</aside>
+
+<div id="stage">
+  <div id="world">
+    <img id="map" src="../map/campus.jpg" alt="校园示意地图">
+    <svg id="overlay" viewBox="0 0 1080 1920"></svg>
+  </div>
+  <div class="status" id="status">就绪</div>
+</div>
+
+<script>
+(function () {
+  var W = 1080, H = 1920;
+  var graph = { image: { src: "/map/campus.jpg", width: W, height: H }, metersPerPixel: 0.7, nodes: [], edges: [] };
+  var seq = 0, mode = "move", selId = null, edgeFrom = null;
+  var zoom = 0.42, tx = 20, ty = 10;
+  var showEdges = true, showLabels = true, showLen = false;
+
+  var stage = document.getElementById("stage");
+  var world = document.getElementById("world");
+  var svg = document.getElementById("overlay");
+  var statusEl = document.getElementById("status");
+  var mpp = document.getElementById("mpp");
+  var listEl = document.getElementById("list");
+  var statEl = document.getElementById("stat");
+
+  function say(t) { statusEl.textContent = t; }
+  function apply() {
+    if (zoom < 0.1) zoom = 0.1; if (zoom > 3) zoom = 3;
+    world.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + zoom + ")";
+  }
+  function toImage(clientX, clientY) {
+    var r = stage.getBoundingClientRect();
+    return { x: (clientX - r.left - tx) / zoom, y: (clientY - r.top - ty) / zoom };
+  }
+  function node(id) { for (var i = 0; i < graph.nodes.length; i++) if (graph.nodes[i].id === id) return graph.nodes[i]; return null; }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function nextId(kind) { seq++; return kind.charAt(0) + seq; }
+
+  function render() {
+    var out = "";
+    if (showEdges) for (var i = 0; i < graph.edges.length; i++) {
+      var e = graph.edges[i], a = node(e.a), b = node(e.b);
+      if (!a || !b) continue;
+      var hl = edgeFrom && (e.a === edgeFrom || e.b === edgeFrom) ? " hl" : "";
+      out += '<line class="edge' + hl + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
+      if (showLen) {
+        var L = Math.round(dist(a, b) * graph.metersPerPixel);
+        out += '<text x="' + (a.x + b.x) / 2 + '" y="' + ((a.y + b.y) / 2 - 4) + '" font-size="16" fill="#7a6a5c" style="paint-order:stroke;stroke:#fff;stroke-width:4px">' + L + 'm</text>';
+      }
+    }
+    for (var j = 0; j < graph.nodes.length; j++) {
+      var n = graph.nodes[j], cls = "node " + n.kind + (n.id === selId ? " sel" : "") + (n.id === edgeFrom ? " sel" : "");
+      out += '<g class="' + cls + '" data-id="' + n.id + '">' +
+        '<circle cx="' + n.x + '" cy="' + n.y + '" r="9"/>' +
+        (showLabels && n.label ? '<text x="' + (n.x + 13) + '" y="' + (n.y + 7) + '">' + esc(n.label) + '</text>' : "") +
+        '</g>';
+    }
+    svg.innerHTML = out;
+    statEl.textContent = "节点 " + graph.nodes.length + " 个（店铺 " + count("poi") + " / 路口 " + count("junction") + " / 校门 " + count("gate") + "）· 边 " + graph.edges.length + " 条 · 比例尺 " + graph.metersPerPixel + " 米/像素";
+    renderList();
+    save();
+  }
+  function count(k) { var n = 0; for (var i = 0; i < graph.nodes.length; i++) if (graph.nodes[i].kind === k) n++; return n; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function renderList() {
+    var out = "";
+    for (var i = 0; i < graph.nodes.length; i++) {
+      var n = graph.nodes[i];
+      out += '<div data-id="' + n.id + '">' + n.kind.charAt(0).toUpperCase() + " · " + esc(n.label || n.id) + " (" + Math.round(n.x) + "," + Math.round(n.y) + ")</div>";
+    }
+    listEl.innerHTML = out || '<div style="color:#aaa">还没有节点</div>';
+  }
+
+  function addNode(kind, x, y) {
+    var name = prompt(kind === "poi" ? "店铺/地点名称（如：一品香）" : kind === "gate" ? "校门名称（如：东一门）" : "路口名称（可留空）", "");
+    if (name === null) return;
+    var n = { id: nextId(kind), x: Math.round(x), y: Math.round(y), kind: kind };
+    if (name) n.label = name;
+    graph.nodes.push(n);
+    selId = n.id;
+    render();
+    say("已添加 " + n.id + (n.label ? " " + n.label : ""));
+  }
+  function addEdge(a, b) {
+    if (a === b) return;
+    for (var i = 0; i < graph.edges.length; i++) {
+      var e = graph.edges[i];
+      if ((e.a === a && e.b === b) || (e.a === b && e.b === a)) { say("这条边已存在"); return; }
+    }
+    graph.edges.push({ a: a, b: b });
+    say("已连边 " + a + " ↔ " + b + "（" + Math.round(dist(node(a), node(b)) * graph.metersPerPixel) + " 米）");
+    render();
+  }
+
+  /* 交互：点选 / 加节点 / 连边 / 拖动 */
+  var dragging = null;
+  svg.addEventListener("click", function (ev) {
+    var g = ev.target.closest ? ev.target.closest("g.node") : null;
+    var id = g ? g.getAttribute("data-id") : null;
+    if (mode === "move") { selId = id; render(); return; }
+    if (mode === "del") {
+      if (!id) return;
+      graph.nodes = graph.nodes.filter(function (n) { return n.id !== id; });
+      graph.edges = graph.edges.filter(function (e) { return e.a !== id && e.b !== id; });
+      selId = null; edgeFrom = null; render(); say("已删除 " + id); return;
+    }
+    if (mode === "edge") {
+      if (!id) { edgeFrom = null; render(); return; }
+      if (!edgeFrom) { edgeFrom = id; say("已选起点 " + id + "，再点另一个节点"); render(); }
+      else { addEdge(edgeFrom, id); edgeFrom = null; render(); }
+      return;
+    }
+    if (id) { selId = id; render(); return; }
+    var p = toImage(ev.clientX, ev.clientY);
+    if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
+    addNode(mode, p.x, p.y);
+  });
+  svg.addEventListener("pointerdown", function (ev) {
+    if (mode !== "move") return;
+    var g = ev.target.closest ? ev.target.closest("g.node") : null;
+    if (!g) return;
+    ev.preventDefault();
+    dragging = g.getAttribute("data-id");
+  });
+  window.addEventListener("pointermove", function (ev) {
+    if (!dragging) return;
+    var p = toImage(ev.clientX, ev.clientY);
+    var n = node(dragging);
+    if (n) { n.x = Math.round(p.x); n.y = Math.round(p.y); render(); }
+  });
+  window.addEventListener("pointerup", function () { if (dragging) { dragging = null; render(); } });
+
+  /* 平移与缩放 */
+  var panning = null;
+  stage.addEventListener("pointerdown", function (ev) {
+    if (ev.target !== stage && ev.target.id !== "world" && ev.target.tagName !== "IMG") return;
+    panning = { x: ev.clientX - tx, y: ev.clientY - ty };
+  });
+  window.addEventListener("pointermove", function (ev) {
+    if (!panning) return;
+    tx = ev.clientX - panning.x; ty = ev.clientY - panning.y; apply();
+  });
+  window.addEventListener("pointerup", function () { panning = null; });
+  stage.addEventListener("wheel", function (ev) {
+    ev.preventDefault();
+    var r = stage.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+    var old = zoom;
+    zoom = zoom * (ev.deltaY < 0 ? 1.12 : 0.89);
+    if (zoom < 0.1) zoom = 0.1; if (zoom > 3) zoom = 3;
+    tx = mx - (mx - tx) * (zoom / old);
+    ty = my - (my - ty) * (zoom / old);
+    apply();
+  }, { passive: false });
+
+  /* 工具栏 */
+  var btns = document.querySelectorAll("[data-mode]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      mode = this.getAttribute("data-mode");
+      for (var k = 0; k < btns.length; k++) btns[k].classList.toggle("on", btns[k] === this);
+      edgeFrom = null; dragging = null;
+      say("模式：" + this.textContent.trim());
+      render();
+    });
+  }
+  document.getElementById("tglEdges").addEventListener("click", function () { showEdges = !showEdges; this.classList.toggle("on", showEdges); render(); });
+  document.getElementById("tglLabels").addEventListener("click", function () { showLabels = !showLabels; this.classList.toggle("on", showLabels); render(); });
+  document.getElementById("tglLen").addEventListener("click", function () { showLen = !showLen; this.classList.toggle("on", showLen); render(); });
+  mpp.addEventListener("input", function () { graph.metersPerPixel = Number(this.value) || 0.7; render(); });
+  document.getElementById("export").addEventListener("click", function () {
+    var data = { image: graph.image, metersPerPixel: graph.metersPerPixel, draft: true, nodes: graph.nodes, edges: graph.edges };
+    var blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "campus-graph.json";
+    a.click();
+    say("已导出 campus-graph.json");
+  });
+  document.getElementById("import").addEventListener("click", function () { document.getElementById("file").click(); });
+  document.getElementById("file").addEventListener("change", function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var d = JSON.parse(fr.result);
+        graph.nodes = d.nodes || []; graph.edges = d.edges || [];
+        graph.metersPerPixel = d.metersPerPixel || 0.7;
+        mpp.value = graph.metersPerPixel;
+        for (var i = 0; i < graph.nodes.length; i++) {
+          var m = /[a-z](\d+)/i.exec(graph.nodes[i].id || "");
+          if (m) seq = Math.max(seq, Number(m[1]));
+        }
+        render(); say("已导入 " + graph.nodes.length + " 个节点");
+      } catch (e) { say("导入失败：" + e.message); }
+    };
+    fr.readAsText(f);
+  });
+  document.getElementById("clear").addEventListener("click", function () {
+    if (!confirm("清空所有节点和边？")) return;
+    graph.nodes = []; graph.edges = []; selId = null; edgeFrom = null; seq = 0; render(); say("已清空");
+  });
+  listEl.addEventListener("click", function (ev) {
+    var d = ev.target.closest ? ev.target.closest("[data-id]") : null;
+    if (!d) return;
+    selId = d.getAttribute("data-id");
+    var n = node(selId);
+    if (n) { tx = stage.clientWidth / 2 - n.x * zoom; ty = stage.clientHeight / 2 - n.y * zoom; apply(); }
+    render();
+  });
+
+  /* 本地缓存 */
+  function save() { try { localStorage.setItem("campus-map-annotator", JSON.stringify(graph)); } catch (e) {} }
+  function load() {
+    try {
+      var raw = localStorage.getItem("campus-map-annotator");
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && d.nodes) { graph = d; mpp.value = graph.metersPerPixel || 0.7; }
+    } catch (e) {}
+  }
+  load();
+  try {
+    var qs = new URLSearchParams(location.search);
+    var dataUrl = qs.get("data");
+    if (dataUrl) {
+      fetch(dataUrl, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d2) {
+        graph.nodes = d2.nodes || []; graph.edges = d2.edges || [];
+        graph.metersPerPixel = d2.metersPerPixel || graph.metersPerPixel;
+        seq = graph.nodes.length;
+        mpp.value = graph.metersPerPixel;
+        render(); say("已加载 " + graph.nodes.length + " 个节点（" + dataUrl + "）");
+      }).catch(function () {});
+    }
+  } catch (e) {}
+  mpp.value = graph.metersPerPixel;
+  apply();
+  render();
+  say("就绪：共 " + graph.nodes.length + " 个节点");
+})();
+</script>
+</body>
+</html>
