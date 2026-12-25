@@ -1,0 +1,31 @@
+
+=== 预算吃紧-真实菜单 ===
+  [model attempt 1 2239ms]
+  约束：{"budget":15,"spice":"any","canteen":null,"avoid":[],"allergies":[],"exclude":[]}
+  · AI 开始规划：已获得 165 道满足硬约束的候选，它可以先查标签库、检索证据卡、查看详情，或直接提交方案。
+  · 第 1/8 步：AI 正在决定下一步动作…
+  [model attempt 1 5017ms]
+  AI→ search_menu：先找一份更顶饱的主食，预算与分类约束已由系统筛选。
+  🔧 search_menu → 检索 关键词：顶饱；标签：category:main：70 条命中，返回 8 张证据卡
+  · 第 2/8 步：AI 正在决定下一步动作…
+  [model attempt 1 13920ms]
+  AI→ search_menu：主食候选已找到，继续核实一款合规饮品来凑成完整套餐。
+  🔧 search_menu → 检索 关键词：饮品；标签：category:drink：36 条命中，返回 8 张证据卡
+  · 第 3/8 步：AI 正在决定下一步动作…
+  [model attempt 1 16456ms]
+  AI→ final：用一份主食搭配饮品，预算内优先照顾饱腹感。
+  📝 冷面配水：6b1a342fa9170360b9c6e837fca0e8cdd0c1fefc0ca4e597a6837c16de39e9cd×1 + b4c0f57725f8bc37bacaa40d8a133d29959091b917d181bd72d1910da220f4d2×1
+  · 方案已提交，法官正在逐项核对菜单事实、预算、硬约束与引用证据…
+  ⚖️ REJECT [OVER_BUDGET]
+  · 法官打回（第 1 次）：整套方案合计 ¥17 超过预算 ¥15，超了 ¥2。请换更便宜的合规商品。。已把违规码退回给 AI，它将查证并修订。
+  · 第 4/8 步：AI 正在决定下一步动作…
+  [model attempt 1 15490ms]
+  AI→ final：改选低价主食和豆奶，控制在预算内并保留完整搭配。
+  📝 鸡肉卷配豆奶：9d1a48e8d7a57b21daec6c3106c1593a39f20b4bc9febfd9defba59b2edd1f61×1 + bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f×1
+  · 方案已提交，法官正在逐项核对菜单事实、预算、硬约束与引用证据…
+  ⚖️ PASS
+  · 法官通过：2 项方案（合计 ¥9.50）已核验。
+✅ 鸡肉卷配豆奶 — 墨西哥鸡肉卷（不辣）×1 + 豆奶×1 = ¥9.50
+   {"modelCalls":4,"toolCalls":2,"steps":4,"judgeAttempts":2,"repairs":1} · 53473ms
+
+Summary: approved 1, honest safe refusal 0, failed 0 (total 1). Report written to ../../_scratch/agent-eval-budget.json

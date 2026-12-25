@@ -1,0 +1,153 @@
+{
+  "kind": "live-model evaluation on local CloudBase menu",
+  "generatedAt": "2026-12-24T17:07:12.573Z",
+  "model": "gpt-6-sol",
+  "protocol": "responses",
+  "note": "Small developer evaluation, not a representative user study; hard verdicts are deterministic judge checks. User rules in cases are synthetic examples.",
+  "total": 1,
+  "passed": 1,
+  "partialFallbacks": 1,
+  "honestRefusals": 0,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "示例预算冲突-原截图-折中替代",
+      "mode": "demo",
+      "message": "20元以内，不辣，想吃饭配一杯喝的",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 1,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 20,
+        "spice": "none",
+        "allowUnknownSpice": false,
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": []
+      },
+      "outcome": "partial_fallback",
+      "pass": true,
+      "elapsedMs": 54815,
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "15.5元米饭配饮品，减小吃版",
+      "summary": "三丝盖浇饭¥12＋酸梅汤（中杯）¥3.5，共¥15.5，保留1份主食和1杯饮品，比要求少1份小吃。两样均为菜名初判不辣，取餐时请向窗口确认。自提均在立信新苑食堂二楼，分别到极速快炒档口、糖水粥铺档口。若补上同层极速快炒档口的土豆牛腩¥16，全套共¥31.5，超预算¥11.5。",
+      "satisfaction": "partial",
+      "advisories": [
+        {
+          "code": "BUNDLE_MISMATCH",
+          "message": "套餐组成不符合用户要求：配菜／小吃需要 1 份、方案给了 0 份。",
+          "details": {
+            "expected": {
+              "main": 1,
+              "snack": 1,
+              "drink": 1,
+              "soup": 0,
+              "dessert": 0
+            },
+            "got": {
+              "main": 1,
+              "snack": 0,
+              "drink": 1,
+              "soup": 0,
+              "dessert": 0
+            }
+          }
+        }
+      ],
+      "compromise": {
+        "reasons": [
+          "按当前预算、证据与可用菜品，无法凑齐原定组成：配菜／小吃少 1 份"
+        ],
+        "differences": [
+          {
+            "code": "BUNDLE_MISMATCH",
+            "requirement": "套餐组成：主食×1＋配菜／小吃×1＋饮品×1",
+            "actual": "当前方案：主食×1＋饮品×1",
+            "difference": "配菜／小吃少 1 份；当前不是原定的完整套餐。"
+          }
+        ]
+      },
+      "items": [
+        {
+          "dishId": "f807c48737b6c3d0885a99d16a3ec0708c28c3907dbc25cfb0e1a80c1387b8c3",
+          "name": "三丝盖浇饭",
+          "quantity": 1,
+          "priceLabel": "¥12",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:米饭餐",
+              "label": "米饭餐",
+              "subjective": false,
+              "evidence": "已人工核实细分类：米饭餐"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "45aad09df06ebc0188ec136b31e1a23edfe99e4de5e4c461adb1a2c78f5e2ce7",
+          "name": "酸梅汤（中杯）",
+          "quantity": 1,
+          "priceLabel": "¥3.5",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥3.5，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        }
+      ],
+      "totalCents": 1550,
+      "budgetCents": 2000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品均来自当前菜单（折中方案只核菜单来源）",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+import { describe,it,expect,vi,beforeEach,afterEach } from "vitest";
+const m=vi.hoisted(()=>({user:vi.fn(),event:vi.fn(),settings:vi.fn(),save:vi.fn(),reset:vi.fn(),load:vi.fn(),menu:vi.fn()}));
+vi.mock("../lib/user-auth",()=>({requireUser:m.user,currentUser:m.user}));
+vi.mock("../lib/personalization",async original=>({...await original<typeof import("../lib/personalization")>(),recordEvent:m.event,personalSettings:m.settings,setPersonalSettings:m.save,resetPersonal:m.reset,loadPersonal:m.load}));
+vi.mock("../lib/db",()=>({getMenu:m.menu,dbConfigured:()=>true}));
+import { POST as event } from "../app/api/personalization/events/route";
+import { GET as settings,PATCH as save,DELETE as reset } from "../app/api/personalization/settings/route";
+import { POST as picks } from "../app/api/personalized/route";
+import { eventSchema } from "../lib/personalization";
+import { AppError } from "../lib/errors";
+const req=(body:unknown={},origin="https://food.test")=>new Request("https://food.test/api/personalization/events",{method:"POST",headers:{Origin:origin,"Content-Type":"application/json","x-forwarded-for":crypto.randomUUID()},body:JSON.stringify(body)});
+beforeEach(()=>{vi.stubEnv("SITE_URL","https://food.test");vi.clearAllMocks();m.user.mockResolvedValue({id:"server-user"});m.event.mockResolvedValue([{recorded:true}]);m.settings.mockResolvedValue({enabled:true});m.load.mockResolvedValue({status:{active:false,signalCount:0,reason:"通用推荐"}});m.menu.mockResolvedValue([]);});
+afterEach(()=>vi.unstubAllEnvs());
+describe("personal endpoints",()=>{
+ it("requires login for events/settings/reset",async()=>{m.user.mockRejectedValue(new AppError(401,"请登录"));expect((await event(req())).status).toBe(401);expect((await settings()).status).toBe(401);expect((await save(req({enabled:true}))).status).toBe(401);expect((await reset(req())).status).toBe(401);expect(m.reset).not.toHaveBeenCalled();});
+ it("validates same origin before writes",async()=>{expect((await event(req({},"https://evil.test"))).status).toBe(403);expect((await save(req({enabled:false},"https://evil.test"))).status).toBe(403);expect((await reset(req({},"https://evil.test"))).status).toBe(403);expect(m.event).not.toHaveBeenCalled();});
+ it("uses server identity only and forbids caching",async()=>{const body={id:crypto.randomUUID(),mode:"live",kind:"view",dishId:"a"};const r=await event(req(body));expect(r.headers.get("cache-control")).toBe("no-store");expect(m.event).toHaveBeenCalledWith("server-user",body);await save(req({enabled:false}));expect(m.save).toHaveBeenCalledWith("server-user",false);await reset(req());expect(m.reset).toHaveBeenCalledWith("server-user");});
+ it("rejects client identity, quantity inflation and forged order/like events",()=>{const e={id:crypto.randomUUID(),mode:"demo",dishId:"a",kind:"cart"};expect(eventSchema.safeParse(e).success).toBe(true);for(const extra of [{userId:"other"},{quantity:99},{kind:"order"},{kind:"like"},{kind:"dislike"}])expect(eventSchema.safeParse({...e,...extra}).success).toBe(false);});
+ it("guests can get explicitly nonpersonal picks without storing behavior",async()=>{m.user.mockResolvedValue(null);const r=await picks(req({mode:"live"}));expect(r.status).toBe(200);expect(r.headers.get("cache-control")).toBe("no-store");expect((await r.json()).personalization.active).toBe(false);expect(m.load).toHaveBeenCalledWith(null,[],"live");expect(m.event).not.toHaveBeenCalled();});
+ it("filters home candidates using explicit price and allergy constraints",async()=>{m.menu.mockResolvedValue([{id:"a",name:"米饭",category:"main",price:30,canteen:"食堂",location:"1楼",ingredients:[],ingredients_verified:false}]);const r=await picks(req({mode:"live",constraints:{budget:15,allergies:["花生"]}}));expect((await r.json()).items).toEqual([]);});
+});

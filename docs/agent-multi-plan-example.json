@@ -1,0 +1,900 @@
+{
+  "kind": "live-model evaluation on local CloudBase menu",
+  "generatedAt": "2026-12-24T18:46:40.839Z",
+  "model": "gpt-6-sol",
+  "protocol": "responses",
+  "note": "Small developer evaluation, not a representative user study; hard verdicts are deterministic judge checks. User rules in cases are synthetic examples.",
+  "total": 1,
+  "passed": 1,
+  "partialFallbacks": 0,
+  "honestRefusals": 0,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "不辣整餐-真实菜单",
+      "mode": "live",
+      "message": "20元以内，不辣，想吃饭配一杯喝的",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 20,
+        "spice": "none",
+        "allowUnknownSpice": false,
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": []
+      },
+      "outcome": "approved",
+      "pass": true,
+      "elapsedMs": 276563,
+      "stats": {
+        "modelCalls": 1,
+        "toolCalls": 0,
+        "steps": 1,
+        "judgeAttempts": 4,
+        "repairs": 0
+      },
+      "title": "同店搭配 · 包子叔叔",
+      "summary": "全部来自「包子叔叔」同一家窗口，现搭凑齐主食×1＋饮品×1，无需换店，合计 ¥4.5。",
+      "satisfaction": "exact",
+      "advisories": [],
+      "compromise": null,
+      "plans": [
+        {
+          "id": "candidate:affc85a174ef9ea224b6b76d21cfd2853afa7b2b286cffaa5693c9c715b46b2e",
+          "rank": 1,
+          "tier": "same_store",
+          "title": "同店搭配 · 包子叔叔",
+          "summary": "全部来自「包子叔叔」同一家窗口，现搭凑齐主食×1＋饮品×1，无需换店，合计 ¥4.5。",
+          "items": [
+            {
+              "card": {
+                "dishId": "0186d3bb193d2e2ea0be6cba323376edd7f819add508521279de9c46d734018c",
+                "mode": "live",
+                "name": "多汁烧麦",
+                "canteen": "本部南区",
+                "location": "食堂1楼 · 包子叔叔",
+                "portion": null,
+                "priceCents": 200,
+                "priceLabel": "¥2",
+                "category": "main",
+                "categoryLabel": "主食",
+                "subcategory": "包点卷饼",
+                "categoryVerified": true,
+                "mealKind": "single",
+                "comboVerified": false,
+                "comboParts": null,
+                "isOption": false,
+                "spiceLevel": "none",
+                "spiceLabel": "不辣",
+                "spiceSource": "name",
+                "ingredientsVerified": false,
+                "ingredients": [],
+                "tags": [
+                  {
+                    "id": "category:main",
+                    "kind": "category",
+                    "label": "主食",
+                    "evidence": "已人工核实用途分类：主食",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "subcategory:包点卷饼",
+                    "kind": "subcategory",
+                    "label": "包点卷饼",
+                    "evidence": "已人工核实细分类：包点卷饼",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "price:le10",
+                    "kind": "price",
+                    "label": "¥10 以内",
+                    "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）",
+                    "source": "derived",
+                    "subjective": false
+                  },
+                  {
+                    "id": "spice:none",
+                    "kind": "spice",
+                    "label": "不辣",
+                    "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实",
+                    "source": "name",
+                    "subjective": false,
+                    "provisional": true
+                  }
+                ],
+                "warnings": [
+                  "配料未核实，不能作为过敏或忌口的安全依据"
+                ],
+                "provenance": {
+                  "sourceLabel": "表格导入 · 人工校对 · 2026-10-29",
+                  "sourceUrl": "https://www.epay100.cn/901/6059/wmall/home",
+                  "sourceDate": "2026-10-29",
+                  "verifiedAt": "2026-10-29T11:41:42.999Z"
+                },
+                "text": "[菜品 live:0186d3bb193d2e2ea0be6cba323376edd7f819add508521279de9c46d734018c] 多汁烧麦\n位置：本部南区 · 食堂1楼 · 包子叔叔｜¥2\n用途：主食 / 包点卷饼（已人工核实）\n辣度：不辣（菜名初标，待人工审查；未向窗口另行核实）\n套餐：非现成套餐，单份售卖\n配料：未核实（不能保证过敏或忌口安全）\n可引用证据标签：category:main（主食）；subcategory:包点卷饼（包点卷饼）；price:le10（¥10 以内）；spice:none（不辣）\n注意：配料未核实，不能作为过敏或忌口的安全依据\n来源：https://www.epay100.cn/901/6059/wmall/home｜资料日期 2026-10-29｜表格导入 · 人工校对 · 2026-10-29",
+                "searchText": "多汁烧麦 多汁烧麦 本部南区 食堂1楼 · 包子叔叔 主食 包点卷饼 不辣 主食 包点卷饼 不辣"
+              },
+              "imageUrl": "/menu-photos/0186d3bb193d2e2ea0be6cba323376edd7f819add508521279de9c46d734018c.png",
+              "quantity": 1,
+              "citedTags": [
+                {
+                  "id": "category:main",
+                  "kind": "category",
+                  "label": "主食",
+                  "evidence": "已人工核实用途分类：主食",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "subcategory:包点卷饼",
+                  "kind": "subcategory",
+                  "label": "包点卷饼",
+                  "evidence": "已人工核实细分类：包点卷饼",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "price:le10",
+                  "kind": "price",
+                  "label": "¥10 以内",
+                  "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）",
+                  "source": "derived",
+                  "subjective": false
+                }
+              ]
+            },
+            {
+              "card": {
+                "dishId": "bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f",
+                "mode": "live",
+                "name": "豆奶",
+                "canteen": "本部南区",
+                "location": "食堂1楼 · 包子叔叔",
+                "portion": null,
+                "priceCents": 250,
+                "priceLabel": "¥2.5",
+                "category": "drink",
+                "categoryLabel": "饮品",
+                "subcategory": "乳饮豆饮",
+                "categoryVerified": true,
+                "mealKind": "single",
+                "comboVerified": false,
+                "comboParts": null,
+                "isOption": false,
+                "spiceLevel": "none",
+                "spiceLabel": "不辣",
+                "spiceSource": "name",
+                "ingredientsVerified": false,
+                "ingredients": [],
+                "tags": [
+                  {
+                    "id": "category:drink",
+                    "kind": "category",
+                    "label": "饮品",
+                    "evidence": "已人工核实用途分类：饮品",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "subcategory:乳饮豆饮",
+                    "kind": "subcategory",
+                    "label": "乳饮豆饮",
+                    "evidence": "已人工核实细分类：乳饮豆饮",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "price:le10",
+                    "kind": "price",
+                    "label": "¥10 以内",
+                    "evidence": "菜单参考价 ¥2.5，落在「¥10 以内」档（按价格计算）",
+                    "source": "derived",
+                    "subjective": false
+                  },
+                  {
+                    "id": "spice:none",
+                    "kind": "spice",
+                    "label": "不辣",
+                    "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实",
+                    "source": "name",
+                    "subjective": false,
+                    "provisional": true
+                  }
+                ],
+                "warnings": [
+                  "配料未核实，不能作为过敏或忌口的安全依据"
+                ],
+                "provenance": {
+                  "sourceLabel": "表格导入 · 人工校对 · 2026-10-29",
+                  "sourceUrl": "https://www.epay100.cn/901/6059/wmall/home",
+                  "sourceDate": "2026-10-29",
+                  "verifiedAt": "2026-10-29T11:41:42.999Z"
+                },
+                "text": "[菜品 live:bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f] 豆奶\n位置：本部南区 · 食堂1楼 · 包子叔叔｜¥2.5\n用途：饮品 / 乳饮豆饮（已人工核实）\n辣度：不辣（菜名初标，待人工审查；未向窗口另行核实）\n套餐：非现成套餐，单份售卖\n配料：未核实（不能保证过敏或忌口安全）\n可引用证据标签：category:drink（饮品）；subcategory:乳饮豆饮（乳饮豆饮）；price:le10（¥10 以内）；spice:none（不辣）\n注意：配料未核实，不能作为过敏或忌口的安全依据\n来源：https://www.epay100.cn/901/6059/wmall/home｜资料日期 2026-10-29｜表格导入 · 人工校对 · 2026-10-29",
+                "searchText": "豆奶 豆奶 本部南区 食堂1楼 · 包子叔叔 饮品 乳饮豆饮 不辣 饮品 乳饮豆饮 不辣"
+              },
+              "imageUrl": "/menu-photos/bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f.png",
+              "quantity": 1,
+              "citedTags": [
+                {
+                  "id": "category:drink",
+                  "kind": "category",
+                  "label": "饮品",
+                  "evidence": "已人工核实用途分类：饮品",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "subcategory:乳饮豆饮",
+                  "kind": "subcategory",
+                  "label": "乳饮豆饮",
+                  "evidence": "已人工核实细分类：乳饮豆饮",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "price:le10",
+                  "kind": "price",
+                  "label": "¥10 以内",
+                  "evidence": "菜单参考价 ¥2.5，落在「¥10 以内」档（按价格计算）",
+                  "source": "derived",
+                  "subjective": false
+                }
+              ]
+            }
+          ],
+          "totalCents": 450,
+          "budgetCents": 2000,
+          "fulfillment": "pickup",
+          "storeCount": 1,
+          "stores": [
+            "本部南区 · 食堂1楼 · 包子叔叔"
+          ],
+          "areaCount": 1,
+          "areas": [
+            "本部南区|食堂1楼"
+          ],
+          "satisfaction": "exact",
+          "advisories": [],
+          "compromise": null,
+          "checks": [
+            {
+              "id": "menu",
+              "label": "菜品 ID 都来自当前菜单",
+              "pass": true
+            },
+            {
+              "id": "price",
+              "label": "价格已知且整餐合计不超预算",
+              "pass": true
+            },
+            {
+              "id": "constraints",
+              "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+              "pass": true
+            },
+            {
+              "id": "shape",
+              "label": "套餐组成与要求一致、未用未核实分类",
+              "pass": true
+            },
+            {
+              "id": "evidence",
+              "label": "每条理由都有证据卡标签支撑",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "id": "candidate:2aa64138650d03fc6b3749211d773ec881541f084819271f6b4daaeff9c5c870",
+          "rank": 2,
+          "tier": "same_store",
+          "title": "同店搭配 · 玲珑坊",
+          "summary": "全部来自「玲珑坊」同一家窗口，现搭凑齐主食×1＋饮品×1，无需换店，合计 ¥13。",
+          "items": [
+            {
+              "card": {
+                "dishId": "f1221d2ea03ccb2ac654ff06535e8601041e7869c2c120ccbf610badd6ec619f",
+                "mode": "live",
+                "name": "鸡腿饭+2个菜",
+                "canteen": "本部南区",
+                "location": "文化中心 · 玲珑坊",
+                "portion": null,
+                "priceCents": 1100,
+                "priceLabel": "¥11",
+                "category": "main",
+                "categoryLabel": "主食",
+                "subcategory": "米饭餐",
+                "categoryVerified": true,
+                "mealKind": "single",
+                "comboVerified": false,
+                "comboParts": null,
+                "isOption": false,
+                "spiceLevel": "none",
+                "spiceLabel": "不辣",
+                "spiceSource": "name",
+                "ingredientsVerified": false,
+                "ingredients": [],
+                "tags": [
+                  {
+                    "id": "category:main",
+                    "kind": "category",
+                    "label": "主食",
+                    "evidence": "已人工核实用途分类：主食",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "subcategory:米饭餐",
+                    "kind": "subcategory",
+                    "label": "米饭餐",
+                    "evidence": "已人工核实细分类：米饭餐",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "price:10_15",
+                    "kind": "price",
+                    "label": "¥10–15",
+                    "evidence": "菜单参考价 ¥11，落在「¥10–15」档（按价格计算）",
+                    "source": "derived",
+                    "subjective": false
+                  },
+                  {
+                    "id": "spice:none",
+                    "kind": "spice",
+                    "label": "不辣",
+                    "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实",
+                    "source": "name",
+                    "subjective": false,
+                    "provisional": true
+                  }
+                ],
+                "warnings": [
+                  "配料未核实，不能作为过敏或忌口的安全依据"
+                ],
+                "provenance": {
+                  "sourceLabel": "表格导入 · 人工校对 · 2026-10-29",
+                  "sourceUrl": "https://www.epay100.cn/901/6059/wmall/home",
+                  "sourceDate": "2026-10-29",
+                  "verifiedAt": "2026-10-29T11:41:42.999Z"
+                },
+                "text": "[菜品 live:f1221d2ea03ccb2ac654ff06535e8601041e7869c2c120ccbf610badd6ec619f] 鸡腿饭+2个菜\n位置：本部南区 · 文化中心 · 玲珑坊｜¥11\n用途：主食 / 米饭餐（已人工核实）\n辣度：不辣（菜名初标，待人工审查；未向窗口另行核实）\n套餐：非现成套餐，单份售卖\n配料：未核实（不能保证过敏或忌口安全）\n可引用证据标签：category:main（主食）；subcategory:米饭餐（米饭餐）；price:10_15（¥10–15）；spice:none（不辣）\n注意：配料未核实，不能作为过敏或忌口的安全依据\n来源：https://www.epay100.cn/901/6059/wmall/home｜资料日期 2026-10-29｜表格导入 · 人工校对 · 2026-10-29",
+                "searchText": "鸡腿饭+2个菜 鸡腿饭+2个菜 本部南区 文化中心 · 玲珑坊 主食 米饭餐 不辣 主食 米饭餐 不辣"
+              },
+              "imageUrl": "/menu-photos/f1221d2ea03ccb2ac654ff06535e8601041e7869c2c120ccbf610badd6ec619f.jpg",
+              "quantity": 1,
+              "citedTags": [
+                {
+                  "id": "category:main",
+                  "kind": "category",
+                  "label": "主食",
+                  "evidence": "已人工核实用途分类：主食",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "subcategory:米饭餐",
+                  "kind": "subcategory",
+                  "label": "米饭餐",
+                  "evidence": "已人工核实细分类：米饭餐",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "price:10_15",
+                  "kind": "price",
+                  "label": "¥10–15",
+                  "evidence": "菜单参考价 ¥11，落在「¥10–15」档（按价格计算）",
+                  "source": "derived",
+                  "subjective": false
+                }
+              ]
+            },
+            {
+              "card": {
+                "dishId": "b4c0f57725f8bc37bacaa40d8a133d29959091b917d181bd72d1910da220f4d2",
+                "mode": "live",
+                "name": "矿泉水",
+                "canteen": "本部南区",
+                "location": "文化中心 · 玲珑坊",
+                "portion": null,
+                "priceCents": 200,
+                "priceLabel": "¥2",
+                "category": "drink",
+                "categoryLabel": "饮品",
+                "subcategory": "水与汽水",
+                "categoryVerified": true,
+                "mealKind": "single",
+                "comboVerified": false,
+                "comboParts": null,
+                "isOption": false,
+                "spiceLevel": "none",
+                "spiceLabel": "不辣",
+                "spiceSource": "name",
+                "ingredientsVerified": false,
+                "ingredients": [],
+                "tags": [
+                  {
+                    "id": "category:drink",
+                    "kind": "category",
+                    "label": "饮品",
+                    "evidence": "已人工核实用途分类：饮品",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "subcategory:水与汽水",
+                    "kind": "subcategory",
+                    "label": "水与汽水",
+                    "evidence": "已人工核实细分类：水与汽水",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "price:le10",
+                    "kind": "price",
+                    "label": "¥10 以内",
+                    "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）",
+                    "source": "derived",
+                    "subjective": false
+                  },
+                  {
+                    "id": "spice:none",
+                    "kind": "spice",
+                    "label": "不辣",
+                    "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实",
+                    "source": "name",
+                    "subjective": false,
+                    "provisional": true
+                  }
+                ],
+                "warnings": [
+                  "配料未核实，不能作为过敏或忌口的安全依据"
+                ],
+                "provenance": {
+                  "sourceLabel": "表格导入 · 人工校对 · 2026-10-29",
+                  "sourceUrl": "https://www.epay100.cn/901/6059/wmall/home",
+                  "sourceDate": "2026-10-29",
+                  "verifiedAt": "2026-10-29T11:41:44.576Z"
+                },
+                "text": "[菜品 live:b4c0f57725f8bc37bacaa40d8a133d29959091b917d181bd72d1910da220f4d2] 矿泉水\n位置：本部南区 · 文化中心 · 玲珑坊｜¥2\n用途：饮品 / 水与汽水（已人工核实）\n辣度：不辣（菜名初标，待人工审查；未向窗口另行核实）\n套餐：非现成套餐，单份售卖\n配料：未核实（不能保证过敏或忌口安全）\n可引用证据标签：category:drink（饮品）；subcategory:水与汽水（水与汽水）；price:le10（¥10 以内）；spice:none（不辣）\n注意：配料未核实，不能作为过敏或忌口的安全依据\n来源：https://www.epay100.cn/901/6059/wmall/home｜资料日期 2026-10-29｜表格导入 · 人工校对 · 2026-10-29",
+                "searchText": "矿泉水 矿泉水 本部南区 文化中心 · 玲珑坊 饮品 水与汽水 不辣 饮品 水与汽水 不辣"
+              },
+              "imageUrl": "/menu-photos/b4c0f57725f8bc37bacaa40d8a133d29959091b917d181bd72d1910da220f4d2.jpg",
+              "quantity": 1,
+              "citedTags": [
+                {
+                  "id": "category:drink",
+                  "kind": "category",
+                  "label": "饮品",
+                  "evidence": "已人工核实用途分类：饮品",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "subcategory:水与汽水",
+                  "kind": "subcategory",
+                  "label": "水与汽水",
+                  "evidence": "已人工核实细分类：水与汽水",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "price:le10",
+                  "kind": "price",
+                  "label": "¥10 以内",
+                  "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）",
+                  "source": "derived",
+                  "subjective": false
+                }
+              ]
+            }
+          ],
+          "totalCents": 1300,
+          "budgetCents": 2000,
+          "fulfillment": "pickup",
+          "storeCount": 1,
+          "stores": [
+            "本部南区 · 文化中心 · 玲珑坊"
+          ],
+          "areaCount": 1,
+          "areas": [
+            "本部南区|文化中心"
+          ],
+          "satisfaction": "exact",
+          "advisories": [],
+          "compromise": null,
+          "checks": [
+            {
+              "id": "menu",
+              "label": "菜品 ID 都来自当前菜单",
+              "pass": true
+            },
+            {
+              "id": "price",
+              "label": "价格已知且整餐合计不超预算",
+              "pass": true
+            },
+            {
+              "id": "constraints",
+              "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+              "pass": true
+            },
+            {
+              "id": "shape",
+              "label": "套餐组成与要求一致、未用未核实分类",
+              "pass": true
+            },
+            {
+              "id": "evidence",
+              "label": "每条理由都有证据卡标签支撑",
+              "pass": true
+            }
+          ]
+        },
+        {
+          "id": "candidate:e01d8ec98071fba7bd86a967758faebda423add6fed08c1d4fc6323556f86c5f",
+          "rank": 3,
+          "tier": "same_store",
+          "title": "同店搭配 · 仕德乐汉堡炸鸡",
+          "summary": "全部来自「仕德乐汉堡炸鸡」同一家窗口，现搭凑齐主食×1＋饮品×1，无需换店，合计 ¥5。",
+          "items": [
+            {
+              "card": {
+                "dishId": "612c4a11f7fc82424e0ac10950c63de8eb385ef1ede3ba315deea5bfba3a409a",
+                "mode": "live",
+                "name": "奶香馒头",
+                "canteen": "本部南区",
+                "location": "食堂3楼 · 仕德乐汉堡炸鸡",
+                "portion": null,
+                "priceCents": 200,
+                "priceLabel": "¥2",
+                "category": "main",
+                "categoryLabel": "主食",
+                "subcategory": "包点卷饼",
+                "categoryVerified": true,
+                "mealKind": "single",
+                "comboVerified": false,
+                "comboParts": null,
+                "isOption": false,
+                "spiceLevel": "none",
+                "spiceLabel": "不辣",
+                "spiceSource": "name",
+                "ingredientsVerified": false,
+                "ingredients": [],
+                "tags": [
+                  {
+                    "id": "category:main",
+                    "kind": "category",
+                    "label": "主食",
+                    "evidence": "已人工核实用途分类：主食",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "subcategory:包点卷饼",
+                    "kind": "subcategory",
+                    "label": "包点卷饼",
+                    "evidence": "已人工核实细分类：包点卷饼",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "price:le10",
+                    "kind": "price",
+                    "label": "¥10 以内",
+                    "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）",
+                    "source": "derived",
+                    "subjective": false
+                  },
+                  {
+                    "id": "spice:none",
+                    "kind": "spice",
+                    "label": "不辣",
+                    "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实",
+                    "source": "name",
+                    "subjective": false,
+                    "provisional": true
+                  }
+                ],
+                "warnings": [
+                  "配料未核实，不能作为过敏或忌口的安全依据"
+                ],
+                "provenance": {
+                  "sourceLabel": "表格导入 · 人工校对 · 2026-10-29",
+                  "sourceUrl": "https://www.epay100.cn/901/6059/wmall/home",
+                  "sourceDate": "2026-10-29",
+                  "verifiedAt": "2026-10-29T11:41:44.576Z"
+                },
+                "text": "[菜品 live:612c4a11f7fc82424e0ac10950c63de8eb385ef1ede3ba315deea5bfba3a409a] 奶香馒头\n位置：本部南区 · 食堂3楼 · 仕德乐汉堡炸鸡｜¥2\n用途：主食 / 包点卷饼（已人工核实）\n辣度：不辣（菜名初标，待人工审查；未向窗口另行核实）\n套餐：非现成套餐，单份售卖\n配料：未核实（不能保证过敏或忌口安全）\n可引用证据标签：category:main（主食）；subcategory:包点卷饼（包点卷饼）；price:le10（¥10 以内）；spice:none（不辣）\n注意：配料未核实，不能作为过敏或忌口的安全依据\n来源：https://www.epay100.cn/901/6059/wmall/home｜资料日期 2026-10-29｜表格导入 · 人工校对 · 2026-10-29",
+                "searchText": "奶香馒头 奶香馒头 本部南区 食堂3楼 · 仕德乐汉堡炸鸡 主食 包点卷饼 不辣 主食 包点卷饼 不辣"
+              },
+              "imageUrl": "/menu-photos/612c4a11f7fc82424e0ac10950c63de8eb385ef1ede3ba315deea5bfba3a409a.jpg",
+              "quantity": 1,
+              "citedTags": [
+                {
+                  "id": "category:main",
+                  "kind": "category",
+                  "label": "主食",
+                  "evidence": "已人工核实用途分类：主食",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "subcategory:包点卷饼",
+                  "kind": "subcategory",
+                  "label": "包点卷饼",
+                  "evidence": "已人工核实细分类：包点卷饼",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "price:le10",
+                  "kind": "price",
+                  "label": "¥10 以内",
+                  "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）",
+                  "source": "derived",
+                  "subjective": false
+                }
+              ]
+            },
+            {
+              "card": {
+                "dishId": "0a62825891de451ce1a99554af2e2d744b87a8a7427d8943b75e7dce791912e8",
+                "mode": "live",
+                "name": "百事可乐",
+                "canteen": "本部南区",
+                "location": "食堂3楼 · 仕德乐汉堡炸鸡",
+                "portion": null,
+                "priceCents": 300,
+                "priceLabel": "¥3",
+                "category": "drink",
+                "categoryLabel": "饮品",
+                "subcategory": "水与汽水",
+                "categoryVerified": true,
+                "mealKind": "single",
+                "comboVerified": false,
+                "comboParts": null,
+                "isOption": false,
+                "spiceLevel": "none",
+                "spiceLabel": "不辣",
+                "spiceSource": "name",
+                "ingredientsVerified": false,
+                "ingredients": [],
+                "tags": [
+                  {
+                    "id": "category:drink",
+                    "kind": "category",
+                    "label": "饮品",
+                    "evidence": "已人工核实用途分类：饮品",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "subcategory:水与汽水",
+                    "kind": "subcategory",
+                    "label": "水与汽水",
+                    "evidence": "已人工核实细分类：水与汽水",
+                    "source": "menu_verified",
+                    "subjective": false
+                  },
+                  {
+                    "id": "price:le10",
+                    "kind": "price",
+                    "label": "¥10 以内",
+                    "evidence": "菜单参考价 ¥3，落在「¥10 以内」档（按价格计算）",
+                    "source": "derived",
+                    "subjective": false
+                  },
+                  {
+                    "id": "spice:none",
+                    "kind": "spice",
+                    "label": "不辣",
+                    "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实",
+                    "source": "name",
+                    "subjective": false,
+                    "provisional": true
+                  }
+                ],
+                "warnings": [
+                  "配料未核实，不能作为过敏或忌口的安全依据"
+                ],
+                "provenance": {
+                  "sourceLabel": "表格导入 · 人工校对 · 2026-10-29",
+                  "sourceUrl": "https://www.epay100.cn/901/6059/wmall/home",
+                  "sourceDate": "2026-10-29",
+                  "verifiedAt": "2026-10-29T11:41:44.576Z"
+                },
+                "text": "[菜品 live:0a62825891de451ce1a99554af2e2d744b87a8a7427d8943b75e7dce791912e8] 百事可乐\n位置：本部南区 · 食堂3楼 · 仕德乐汉堡炸鸡｜¥3\n用途：饮品 / 水与汽水（已人工核实）\n辣度：不辣（菜名初标，待人工审查；未向窗口另行核实）\n套餐：非现成套餐，单份售卖\n配料：未核实（不能保证过敏或忌口安全）\n可引用证据标签：category:drink（饮品）；subcategory:水与汽水（水与汽水）；price:le10（¥10 以内）；spice:none（不辣）\n注意：配料未核实，不能作为过敏或忌口的安全依据\n来源：https://www.epay100.cn/901/6059/wmall/home｜资料日期 2026-10-29｜表格导入 · 人工校对 · 2026-10-29",
+                "searchText": "百事可乐 百事可乐 本部南区 食堂3楼 · 仕德乐汉堡炸鸡 饮品 水与汽水 不辣 饮品 水与汽水 不辣"
+              },
+              "imageUrl": "/menu-photos/0a62825891de451ce1a99554af2e2d744b87a8a7427d8943b75e7dce791912e8.jpg",
+              "quantity": 1,
+              "citedTags": [
+                {
+                  "id": "category:drink",
+                  "kind": "category",
+                  "label": "饮品",
+                  "evidence": "已人工核实用途分类：饮品",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "subcategory:水与汽水",
+                  "kind": "subcategory",
+                  "label": "水与汽水",
+                  "evidence": "已人工核实细分类：水与汽水",
+                  "source": "menu_verified",
+                  "subjective": false
+                },
+                {
+                  "id": "price:le10",
+                  "kind": "price",
+                  "label": "¥10 以内",
+                  "evidence": "菜单参考价 ¥3，落在「¥10 以内」档（按价格计算）",
+                  "source": "derived",
+                  "subjective": false
+                }
+              ]
+            }
+          ],
+          "totalCents": 500,
+          "budgetCents": 2000,
+          "fulfillment": "pickup",
+          "storeCount": 1,
+          "stores": [
+            "本部南区 · 食堂3楼 · 仕德乐汉堡炸鸡"
+          ],
+          "areaCount": 1,
+          "areas": [
+            "本部南区|食堂3楼"
+          ],
+          "satisfaction": "exact",
+          "advisories": [],
+          "compromise": null,
+          "checks": [
+            {
+              "id": "menu",
+              "label": "菜品 ID 都来自当前菜单",
+              "pass": true
+            },
+            {
+              "id": "price",
+              "label": "价格已知且整餐合计不超预算",
+              "pass": true
+            },
+            {
+              "id": "constraints",
+              "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+              "pass": true
+            },
+            {
+              "id": "shape",
+              "label": "套餐组成与要求一致、未用未核实分类",
+              "pass": true
+            },
+            {
+              "id": "evidence",
+              "label": "每条理由都有证据卡标签支撑",
+              "pass": true
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "dishId": "0186d3bb193d2e2ea0be6cba323376edd7f819add508521279de9c46d734018c",
+          "name": "多汁烧麦",
+          "quantity": 1,
+          "priceLabel": "¥2",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:包点卷饼",
+              "label": "包点卷饼",
+              "subjective": false,
+              "evidence": "已人工核实细分类：包点卷饼"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）"
+            }
+          ]
+        },
+        {
+          "dishId": "bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f",
+          "name": "豆奶",
+          "quantity": 1,
+          "priceLabel": "¥2.5",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:乳饮豆饮",
+              "label": "乳饮豆饮",
+              "subjective": false,
+              "evidence": "已人工核实细分类：乳饮豆饮"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥2.5，落在「¥10 以内」档（按价格计算）"
+            }
+          ]
+        }
+      ],
+      "totalCents": 450,
+      "budgetCents": 2000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品 ID 都来自当前菜单",
+          "pass": true
+        },
+        {
+          "id": "price",
+          "label": "价格已知且整餐合计不超预算",
+          "pass": true
+        },
+        {
+          "id": "constraints",
+          "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+          "pass": true
+        },
+        {
+          "id": "shape",
+          "label": "套餐组成与要求一致、未用未核实分类",
+          "pass": true
+        },
+        {
+          "id": "evidence",
+          "label": "每条理由都有证据卡标签支撑",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        },
+        {
+          "pass": true,
+          "violations": []
+        },
+        {
+          "pass": false,
+          "violations": [
+            "SPICE_MISMATCH"
+          ]
+        },
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    }
+  ]
+}

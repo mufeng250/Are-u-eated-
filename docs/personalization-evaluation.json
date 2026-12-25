@@ -1,0 +1,36 @@
+{
+  "kind": "synthetic fixtures, not measured user satisfaction",
+  "cases": 4,
+  "baselineTop3Hits": 0,
+  "personalTop3Hits": 4,
+  "rows": [
+    {
+      "scenario": "view",
+      "baselineTargetInTop3": false,
+      "personalTargetInTop3": true,
+      "withinBudget": true,
+      "duplicateCount": 0
+    },
+    {
+      "scenario": "cart",
+      "baselineTargetInTop3": false,
+      "personalTargetInTop3": true,
+      "withinBudget": true,
+      "duplicateCount": 0
+    },
+    {
+      "scenario": "order",
+      "baselineTargetInTop3": false,
+      "personalTargetInTop3": true,
+      "withinBudget": true,
+      "duplicateCount": 0
+    },
+    {
+      "scenario": "like",
+      "baselineTargetInTop3": false,
+      "personalTargetInTop3": true,
+      "withinBudget": true,
+      "duplicateCount": 0
+    }
+  ]
+}

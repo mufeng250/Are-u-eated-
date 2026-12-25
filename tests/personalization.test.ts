@@ -1,0 +1,29 @@
+import { describe,it,expect } from "vitest";
+import { buildProfile,affinity,discover,rankPersonal,type Signal } from "../lib/personalization-engine";
+import { defaultConstraints,type MenuItem,menuInputSchema } from "../lib/types";
+import { filterMenu } from "../lib/engine";
+import { bundleCandidates,planBundles } from "../lib/bundle-engine";
+import { partsOf } from "../lib/meal-types";
+import { reviewMetadata } from "../lib/menu-metadata";
+const now=Date.parse("2026-11-17T08:00:00Z"),at=new Date(now).toISOString();
+const dish=(id:string,patch:Partial<MenuItem>={}):MenuItem=>({id,name:`炒饭${id}`,canteen:"北区",location:`1楼 · ${id}`,price:10,category:"main",subcategory:"炒饭",category_verified:true,spice:null,ingredients:[],ingredients_verified:false,source_id:"test",source_label:"测试",verified_at:at,...patch});
+const signal=(dishId:string,kind:Signal["kind"],date=at):Signal=>({dishId,kind,at:date});
+describe("personal ranking",()=>{
+ it("respects strength, repeated orders and exact current reactions",()=>{const m=[dish("view"),dish("cart"),dish("order"),dish("like")],p=buildProfile(m,[signal("view","view"),signal("cart","cart"),signal("order","order"),signal("like","like")],"live",now);expect(rankPersonal(m,p,"live").map(d=>d.id)).toEqual(["like","order","cart","view"]);});
+ it("caps browsing once and cart twice daily",()=>{const d=dish("a"),p=buildProfile([d],Array.from({length:20},()=>signal("a","view")),"live",now);expect(p.scores.get("a")).toBe(1);const c=buildProfile([d],Array.from({length:20},()=>signal("a","cart")),"live",now);expect(c.scores.get("a")).toBe(4);});
+ it("halves after 30 days and drops signals older than 180 or future",()=>{const d=dish("a"),p=buildProfile([d],[signal("a","order",new Date(now-30*86400000).toISOString())],"live",now);expect(p.scores.get("a")).toBeCloseTo(2.5);expect(buildProfile([d],[signal("a","order",new Date(now-181*86400000).toISOString()),signal("a","like",new Date(now+600000).toISOString())],"live",now).count).toBe(0);});
+ it("does not infer that a broad category or salty tag is a user preference",()=>{const a=dish("a",{subcategory:undefined}),b=dish("b",{subcategory:undefined}),p=buildProfile([a,b],[signal("a","like")],"live",now);expect(affinity(b,p,"live")).toBe(0);});
+ it("unknown classification cannot propagate even with a subcategory",()=>{const a=dish("a",{category_verified:false}),b=dish("b"),p=buildProfile([a,b],[signal("a","like")],"live",now);expect(affinity(b,p,"live")).toBe(0);});
+ it("ignores removed/other-mode items and never includes disliked items in home picks",()=>{const m=[dish("a"),dish("b")],p=buildProfile(m,[signal("a","dislike"),signal("removed","like")],"live",now);expect(p.count).toBe(1);expect(discover(m,p,"live").map(x=>x.id)).toEqual(["b"]);});
+ it("keeps diversity and at least two discovery alternatives",()=>{const m=Array.from({length:10},(_,i)=>dish(String(i),{location:i<7?"1楼 · A":"1楼 · B"})),p=buildProfile(m,m.slice(0,7).map(d=>signal(d.id,"order")),"live",now);const picks=discover(m,p,"live");expect(picks).toHaveLength(6);expect(picks.filter(d=>d.location==="1楼 · A")).toHaveLength(3);});
+ it("hard budget and unknown allergy ingredients always override preferences",()=>{const a=dish("a",{price:30}),b=dish("b"),p=buildProfile([a,b],[signal("a","like")],"live",now);expect(rankPersonal(filterMenu([a,b],{...defaultConstraints,budget:15}),p,"live").map(d=>d.id)).toEqual(["b"]);expect(filterMenu([a,b],{...defaultConstraints,allergies:["花生"]})).toEqual([]);});
+ it("preserves affordable bundle candidates when favorite drink is expensive",()=>{const m=[dish("m"),dish("expensive",{category:"drink",price:20}),dish("cheap",{category:"drink",price:2})],p=buildProfile(m,[signal("expensive","like")],"live",now);const r=bundleCandidates(m,{...defaultConstraints,budget:12},{main:1,drink:1,snack:0,soup:0,dessert:0},"live",[],p);expect(r.candidates.length).toBeGreaterThan(0);expect(r.candidates.every(c=>c.totalCents<=1200)).toBe(true);});
+ it("retains favorite items before bounded candidate truncation",()=>{const m=Array.from({length:200},(_,i)=>dish(String(i),{price:10+i/100})),p=buildProfile(m,[signal("199","like")],"live",now);const r=bundleCandidates(m,{...defaultConstraints,budget:20},{main:1,drink:0,snack:0,soup:0,dessert:0},"live",[],p);expect(r.candidates.some(c=>c.items.some(i=>i.dish.id==="199"))).toBe(true);});
+ it("never silently removes explicit shop constraint",()=>{const m=[dish("m")],r=planBundles(m,{...defaultConstraints,budget:20},{main:1,drink:0,snack:0,soup:0,dessert:0},"live",[],3,{anchorStore:"不存在的店"});expect(r.candidates).toHaveLength(0);});
+});
+describe("menu metadata confidence",()=>{
+ it("requires confirmed composition rather than guessing from photos/names",()=>{expect(partsOf({name:"汉堡+可乐",meal_kind:"combo"})).toEqual({});const m=[dish("c",{name:"汉堡+可乐",meal_kind:"combo",combo_parts:{main:1,drink:1}})];expect(bundleCandidates(m,{...defaultConstraints,budget:20},{main:1,drink:0,snack:0,soup:0,dessert:0},"live").candidates).toHaveLength(0);});
+ it("rejects claiming confirmed composition with empty parts",()=>{expect(menuInputSchema.safeParse({...dish("a"),meal_kind:"combo",combo_verified:true,combo_parts:{}}).success).toBe(false);});
+ it("does not treat a side plus rice as two portions or invent main in half chicken combo",()=>{const rice=reviewMetadata(dish("a",{name:"青椒炒肉+米饭"}));expect(rice.category).toBe("main");expect(rice.meal_kind).toBe("single");const chicken=reviewMetadata(dish("b",{name:"B套餐6：半只鸡+薯条+蛋挞"}));expect(chicken.combo_verified).toBe(false);});
+ it("recognizes add-on options and corrects misleading old main categories",()=>{expect(reviewMetadata(dish("x",{name:"面筋串"})).category).toBe("snack");expect(reviewMetadata(dish("x",{name:"加粉加面"})).is_option).toBe(true);expect(reviewMetadata(dish("x",{name:"百事可乐"})).category).toBe("drink");});
+});

@@ -1,0 +1,156 @@
+{
+  "kind": "live-model evaluation on local CloudBase menu",
+  "generatedAt": "2026-12-24T17:08:00.437Z",
+  "model": "gpt-6-sol",
+  "protocol": "responses",
+  "note": "Small developer evaluation, not a representative user study; hard verdicts are deterministic judge checks. User rules in cases are synthetic examples.",
+  "total": 1,
+  "passed": 1,
+  "partialFallbacks": 1,
+  "honestRefusals": 0,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "鸡蛋过敏-真实菜单-AI保守折中",
+      "mode": "live",
+      "message": "20元以内，想吃饭配饮料，鸡蛋过敏",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 20,
+        "spice": "any",
+        "canteen": null,
+        "avoid": [],
+        "allergies": [
+          "鸡蛋"
+        ],
+        "exclude": []
+      },
+      "outcome": "partial_fallback",
+      "pass": true,
+      "elapsedMs": 47177,
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "保预算的米饭配饮品",
+      "summary": "选择孜然土豆饭（¥11）和豆奶（¥2.5），合计约¥13.5，恰好包含1份主食和1份饮品。两道菜都在本部南区食堂1楼，取餐较集中。已按菜名和可见材料保守避开可能含鸡蛋的菜；配料及交叉接触未核实，过敏请向窗口确认。",
+      "satisfaction": "partial",
+      "advisories": [
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "dishId": "f8c6fb6bbe24d0ee697a22ecd630ff1cf9852015d33d8e7abebaf7e01d8caa3e",
+          "message": "「孜然土豆饭」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        },
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "dishId": "bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f",
+          "message": "「豆奶」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        }
+      ],
+      "compromise": {
+        "reasons": [
+          "配料/过敏原信息未核实，无法证明满足「过敏原：鸡蛋」的安全要求"
+        ],
+        "differences": [
+          {
+            "code": "INGREDIENTS_UNVERIFIED",
+            "requirement": "过敏原：鸡蛋（需确认不含相关食材并注意交叉接触）",
+            "actual": "AI 已按菜名、可见材料保守筛选（孜然土豆饭、豆奶），但这些菜品的配料尚未核实",
+            "difference": "无法确认完全不含鸡蛋及加工交叉接触，只能作为风险提示下的折中参考，不能当作已确认安全；取餐前请向窗口确认。"
+          }
+        ]
+      },
+      "items": [
+        {
+          "dishId": "f8c6fb6bbe24d0ee697a22ecd630ff1cf9852015d33d8e7abebaf7e01d8caa3e",
+          "name": "孜然土豆饭",
+          "quantity": 1,
+          "priceLabel": "¥11",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:米饭餐",
+              "label": "米饭餐",
+              "subjective": false,
+              "evidence": "已人工核实细分类：米饭餐"
+            },
+            {
+              "id": "price:10_15",
+              "label": "¥10–15",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥11，落在「¥10–15」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f",
+          "name": "豆奶",
+          "quantity": 1,
+          "priceLabel": "¥2.5",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:乳饮豆饮",
+              "label": "乳饮豆饮",
+              "subjective": false,
+              "evidence": "已人工核实细分类：乳饮豆饮"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥2.5，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        }
+      ],
+      "totalCents": 1350,
+      "budgetCents": 2000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品均来自当前菜单（折中方案只核菜单来源）",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    }
+  ]
+}

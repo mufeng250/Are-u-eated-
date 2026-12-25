@@ -1,0 +1,2 @@
+export const USER_SESSION_DAYS = 90;
+export const USER_SESSION_SECONDS = USER_SESSION_DAYS * 24 * 60 * 60;

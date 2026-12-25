@@ -1,0 +1,1062 @@
+{
+  "kind": "live-model evaluation on local CloudBase menu",
+  "generatedAt": "2026-12-24T14:23:29.960Z",
+  "model": "gpt-6-sol",
+  "protocol": "responses",
+  "note": "Small developer evaluation, not a representative user study; hard verdicts are deterministic judge checks. User rules in cases are synthetic examples.",
+  "total": 8,
+  "passed": 8,
+  "partialFallbacks": 2,
+  "honestRefusals": 0,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "不辣整餐-真实菜单",
+      "mode": "live",
+      "message": "20元以内，不辣，想吃饭配一杯喝的",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 20,
+        "spice": "none",
+        "allowUnknownSpice": false,
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": []
+      },
+      "outcome": "approved",
+      "pass": true,
+      "elapsedMs": 72724,
+      "stats": {
+        "modelCalls": 6,
+        "toolCalls": 5,
+        "steps": 6,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "花菜炒肉米饭配豆奶",
+      "summary": "花菜炒肉+米饭¥15，豆奶¥2.5，合计¥17.5，未超过20元。搭配避开面食和油炸，满足主食1份、饮品1份，辣度均为菜名初标的不辣。",
+      "satisfaction": "exact",
+      "advisories": [],
+      "items": [
+        {
+          "dishId": "e834704da61f2ad8d3b3266fe4eb06307194c8e14470c4da6c313a30cfeaf8d6",
+          "name": "花菜炒肉+米饭",
+          "quantity": 1,
+          "priceLabel": "¥15",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:米饭餐",
+              "label": "米饭餐",
+              "subjective": false,
+              "evidence": "已人工核实细分类：米饭餐"
+            },
+            {
+              "id": "price:10_15",
+              "label": "¥10–15",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥15，落在「¥10–15」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f",
+          "name": "豆奶",
+          "quantity": 1,
+          "priceLabel": "¥2.5",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:乳饮豆饮",
+              "label": "乳饮豆饮",
+              "subjective": false,
+              "evidence": "已人工核实细分类：乳饮豆饮"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥2.5，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        }
+      ],
+      "totalCents": 1750,
+      "budgetCents": 2000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品 ID 都来自当前菜单",
+          "pass": true
+        },
+        {
+          "id": "price",
+          "label": "价格已知且整餐合计不超预算",
+          "pass": true
+        },
+        {
+          "id": "constraints",
+          "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+          "pass": true
+        },
+        {
+          "id": "shape",
+          "label": "套餐组成与要求一致、未用未核实分类",
+          "pass": true
+        },
+        {
+          "id": "evidence",
+          "label": "每条理由都有证据卡标签支撑",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "name": "示例不辣-主食+饮品",
+      "mode": "demo",
+      "message": "20元以内，不辣，想吃饭配一杯喝的",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 20,
+        "spice": "none",
+        "allowUnknownSpice": false,
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": []
+      },
+      "outcome": "approved",
+      "pass": true,
+      "elapsedMs": 35246,
+      "stats": {
+        "modelCalls": 3,
+        "toolCalls": 2,
+        "steps": 3,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "香菇滑鸡饭＋酸梅汤，17.5元",
+      "summary": "香菇滑鸡饭¥14，搭配酸梅汤（中杯）¥3.5，合计¥17.5，比20元预算少¥2.5，恰好1份主食和1杯饮品。两样均在网络示例·立信新苑食堂二楼，分别到鸡公煲档口和糖水粥铺档口取餐。两样辣度均为菜名初判不辣，待人工审查，点餐时可再向窗口确认。",
+      "satisfaction": "exact",
+      "advisories": [],
+      "items": [
+        {
+          "dishId": "de7b9b471fecd1ba1180f39ad7d818e8e22dfadee51c1e8b4ec9ecdee6526654",
+          "name": "香菇滑鸡饭",
+          "quantity": 1,
+          "priceLabel": "¥14",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:米饭餐",
+              "label": "米饭餐",
+              "subjective": false,
+              "evidence": "已人工核实细分类：米饭餐"
+            },
+            {
+              "id": "price:10_15",
+              "label": "¥10–15",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥14，落在「¥10–15」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "45aad09df06ebc0188ec136b31e1a23edfe99e4de5e4c461adb1a2c78f5e2ce7",
+          "name": "酸梅汤（中杯）",
+          "quantity": 1,
+          "priceLabel": "¥3.5",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥3.5，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        }
+      ],
+      "totalCents": 1750,
+      "budgetCents": 2000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品 ID 都来自当前菜单",
+          "pass": true
+        },
+        {
+          "id": "price",
+          "label": "价格已知且整餐合计不超预算",
+          "pass": true
+        },
+        {
+          "id": "constraints",
+          "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+          "pass": true
+        },
+        {
+          "id": "shape",
+          "label": "套餐组成与要求一致、未用未核实分类",
+          "pass": true
+        },
+        {
+          "id": "evidence",
+          "label": "每条理由都有证据卡标签支撑",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "name": "示例预算冲突-原截图-折中替代",
+      "mode": "demo",
+      "message": "20元以内，不辣，想吃饭配一杯喝的",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 1,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 20,
+        "spice": "none",
+        "allowUnknownSpice": false,
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": []
+      },
+      "outcome": "partial_fallback",
+      "pass": true,
+      "elapsedMs": 73911,
+      "stats": {
+        "modelCalls": 6,
+        "toolCalls": 5,
+        "steps": 6,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "保预算减配版：牛骨汤面配酸梅汤",
+      "summary": "选择不辣初判的牛骨汤面¥8和酸梅汤（中杯）¥3.5，合计¥11.5，保留主食与饮品并控制在20元内。当前不辣小吃最低¥16，若补齐主食、小吃、饮品三类，最低合计约¥27.5，超预算约¥7.5，因此减去小吃。辣度均为菜名初判，配料未核实。",
+      "satisfaction": "partial",
+      "advisories": [
+        {
+          "code": "BUNDLE_MISMATCH",
+          "message": "套餐组成不符合用户要求：配菜／小吃需要 1 份、方案给了 0 份。",
+          "details": {
+            "expected": {
+              "main": 1,
+              "snack": 1,
+              "drink": 1,
+              "soup": 0,
+              "dessert": 0
+            },
+            "got": {
+              "main": 1,
+              "snack": 0,
+              "drink": 1,
+              "soup": 0,
+              "dessert": 0
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "dishId": "69d16978be057e08a006cf879fd58d94a3a946ae66e88867987810c962bb8623",
+          "name": "牛骨汤面",
+          "quantity": 1,
+          "priceLabel": "¥8",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:面粉米线",
+              "label": "面粉米线",
+              "subjective": false,
+              "evidence": "已人工核实细分类：面粉米线"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥8，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "45aad09df06ebc0188ec136b31e1a23edfe99e4de5e4c461adb1a2c78f5e2ce7",
+          "name": "酸梅汤（中杯）",
+          "quantity": 1,
+          "priceLabel": "¥3.5",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:水与汽水",
+              "label": "水与汽水",
+              "subjective": false,
+              "evidence": "已人工核实细分类：水与汽水"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥3.5，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        }
+      ],
+      "totalCents": 1150,
+      "budgetCents": 2000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品均来自当前菜单（折中方案只核菜单来源）",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "name": "热乎单品-真实菜单",
+      "mode": "live",
+      "message": "15元左右，想吃点热乎的，不要面",
+      "type": "single",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 15,
+        "spice": "any",
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": [
+          "面"
+        ]
+      },
+      "outcome": "approved",
+      "pass": true,
+      "elapsedMs": 64728,
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "热乎小馄饨配豆奶",
+      "summary": "选小馄饨作主食，配豆奶，均在本部南区食堂1楼包子叔叔，合计¥9.5，符合15元预算和不要面的要求。两道菜的配料未核实，若有特殊忌口请向窗口确认。",
+      "satisfaction": "exact",
+      "advisories": [],
+      "items": [
+        {
+          "dishId": "8ce08690389b0c0f53210f17255b704b0daa687448072a454092fe0c361ff273",
+          "name": "小馄饨",
+          "quantity": 1,
+          "priceLabel": "¥7",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:馄饨",
+              "label": "馄饨",
+              "subjective": false,
+              "evidence": "已人工核实细分类：馄饨"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥7，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "bbe085aa8efb45d5cec42f7af72664a34253c8b283dfe56811eb284f0054751f",
+          "name": "豆奶",
+          "quantity": 1,
+          "priceLabel": "¥2.5",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:乳饮豆饮",
+              "label": "乳饮豆饮",
+              "subjective": false,
+              "evidence": "已人工核实细分类：乳饮豆饮"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥2.5，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        }
+      ],
+      "totalCents": null,
+      "budgetCents": 1500,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品 ID 都来自当前菜单",
+          "pass": true
+        },
+        {
+          "id": "price",
+          "label": "价格已知且每道都在预算内",
+          "pass": true
+        },
+        {
+          "id": "constraints",
+          "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+          "pass": true
+        },
+        {
+          "id": "shape",
+          "label": "单品数量符合候选形式",
+          "pass": true
+        },
+        {
+          "id": "evidence",
+          "label": "每条理由都有证据卡标签支撑",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "name": "主食辣-其他不限-真实菜单",
+      "mode": "live",
+      "message": "40元以内，主食要辣的，其他不限",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 40,
+        "spice": "any",
+        "spiceByCategory": {
+          "main": "hot"
+        },
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": []
+      },
+      "outcome": "approved",
+      "pass": true,
+      "elapsedMs": 37954,
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "香辣鸡饭配可乐",
+      "summary": "火焰辣子鸡配米饭，搭配易拉罐可乐，合计¥18。主食辣度为菜名初判，待人工审查。",
+      "satisfaction": "exact",
+      "advisories": [],
+      "items": [
+        {
+          "dishId": "71efc4e0cce2a21e56be77829d6d220bae4579b722fa994b5087ae20b326f143",
+          "name": "火焰辣子鸡+米饭（香辣下饭肉多多）",
+          "quantity": 1,
+          "priceLabel": "¥15",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "spice:hot",
+              "label": "辣味",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名明确含“辣”字 → 辣味；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "cfabf104faaa0565ace0658904dbf7c7b0ef9e0dd7fc2668b7649e089e27c1c0",
+          "name": "易拉罐可乐",
+          "quantity": 1,
+          "priceLabel": "¥3",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            }
+          ]
+        }
+      ],
+      "totalCents": 1800,
+      "budgetCents": 4000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品 ID 都来自当前菜单",
+          "pass": true
+        },
+        {
+          "id": "price",
+          "label": "价格已知且整餐合计不超预算",
+          "pass": true
+        },
+        {
+          "id": "constraints",
+          "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+          "pass": true
+        },
+        {
+          "id": "shape",
+          "label": "套餐组成与要求一致、未用未核实分类",
+          "pass": true
+        },
+        {
+          "id": "evidence",
+          "label": "每条理由都有证据卡标签支撑",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "name": "预算吃紧-真实菜单",
+      "mode": "live",
+      "message": "15元左右，想吃饭，能吃饱就行",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 15,
+        "spice": "any",
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": []
+      },
+      "outcome": "approved",
+      "pass": true,
+      "elapsedMs": 80300,
+      "stats": {
+        "modelCalls": 5,
+        "toolCalls": 3,
+        "steps": 5,
+        "judgeAttempts": 2,
+        "repairs": 1
+      },
+      "title": "鸡肉卷配矿泉水",
+      "summary": "墨西哥鸡肉卷（不辣）作为主食，搭配矿泉水。合计¥9，未加入小吃、汤或甜品，满足主食1份和饮品1份。辣度为菜名初判不辣。相比大份冷面，这套更省预算，饱腹感可能较弱。",
+      "satisfaction": "exact",
+      "advisories": [],
+      "items": [
+        {
+          "dishId": "9d1a48e8d7a57b21daec6c3106c1593a39f20b4bc9febfd9defba59b2edd1f61",
+          "name": "墨西哥鸡肉卷（不辣）",
+          "quantity": 1,
+          "priceLabel": "¥7",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:包点卷饼",
+              "label": "包点卷饼",
+              "subjective": false,
+              "evidence": "已人工核实细分类：包点卷饼"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥7，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名明确写不辣/无辣/免辣 → 不辣；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "b4c0f57725f8bc37bacaa40d8a133d29959091b917d181bd72d1910da220f4d2",
+          "name": "矿泉水",
+          "quantity": 1,
+          "priceLabel": "¥2",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:水与汽水",
+              "label": "水与汽水",
+              "subjective": false,
+              "evidence": "已人工核实细分类：水与汽水"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        }
+      ],
+      "totalCents": 900,
+      "budgetCents": 1500,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品 ID 都来自当前菜单",
+          "pass": true
+        },
+        {
+          "id": "price",
+          "label": "价格已知且整餐合计不超预算",
+          "pass": true
+        },
+        {
+          "id": "constraints",
+          "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+          "pass": true
+        },
+        {
+          "id": "shape",
+          "label": "套餐组成与要求一致、未用未核实分类",
+          "pass": true
+        },
+        {
+          "id": "evidence",
+          "label": "每条理由都有证据卡标签支撑",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": false,
+          "violations": [
+            "OVER_BUDGET"
+          ]
+        },
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "name": "鸡蛋过敏-真实菜单-AI保守折中",
+      "mode": "live",
+      "message": "20元以内，想吃饭配饮料，鸡蛋过敏",
+      "type": "bundle",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 20,
+        "spice": "any",
+        "canteen": null,
+        "avoid": [],
+        "allergies": [
+          "鸡蛋"
+        ],
+        "exclude": []
+      },
+      "outcome": "partial_fallback",
+      "pass": true,
+      "elapsedMs": 47395,
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "保预算的米饭饮品组合",
+      "summary": "选择花菜炒肉+米饭和矿泉水，合计约¥17，满足主食1份、饮品1份且不超过¥20。已按菜名和可见材料保守避开可能含鸡蛋的菜。配料及交叉接触未核实，过敏请向窗口确认。",
+      "satisfaction": "partial",
+      "advisories": [
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "dishId": "e834704da61f2ad8d3b3266fe4eb06307194c8e14470c4da6c313a30cfeaf8d6",
+          "message": "「花菜炒肉+米饭」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        },
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "dishId": "b4c0f57725f8bc37bacaa40d8a133d29959091b917d181bd72d1910da220f4d2",
+          "message": "「矿泉水」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        }
+      ],
+      "items": [
+        {
+          "dishId": "e834704da61f2ad8d3b3266fe4eb06307194c8e14470c4da6c313a30cfeaf8d6",
+          "name": "花菜炒肉+米饭",
+          "quantity": 1,
+          "priceLabel": "¥15",
+          "citedTags": [
+            {
+              "id": "category:main",
+              "label": "主食",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：主食"
+            },
+            {
+              "id": "subcategory:米饭餐",
+              "label": "米饭餐",
+              "subjective": false,
+              "evidence": "已人工核实细分类：米饭餐"
+            },
+            {
+              "id": "price:10_15",
+              "label": "¥10–15",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥15，落在「¥10–15」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        },
+        {
+          "dishId": "b4c0f57725f8bc37bacaa40d8a133d29959091b917d181bd72d1910da220f4d2",
+          "name": "矿泉水",
+          "quantity": 1,
+          "priceLabel": "¥2",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:水与汽水",
+              "label": "水与汽水",
+              "subjective": false,
+              "evidence": "已人工核实细分类：水与汽水"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥2，落在「¥10 以内」档（按价格计算）"
+            },
+            {
+              "id": "spice:none",
+              "label": "不辣",
+              "subjective": false,
+              "evidence": "菜名初标（待人工审查）：菜名不含辛辣字样或辛辣菜式线索，按名称语义初判为不辣（菜名初标，待人工审查） → 不辣；未向窗口另行核实"
+            }
+          ]
+        }
+      ],
+      "totalCents": 1700,
+      "budgetCents": 2000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品均来自当前菜单（折中方案只核菜单来源）",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    },
+    {
+      "name": "示例菜单-甜饮",
+      "mode": "demo",
+      "message": "10块左右，想喝点甜的，别太腻",
+      "type": "single",
+      "composition": {
+        "main": 1,
+        "snack": 0,
+        "drink": 1,
+        "soup": 0,
+        "dessert": 0
+      },
+      "constraints": {
+        "budget": 10,
+        "spice": "any",
+        "canteen": null,
+        "avoid": [],
+        "allergies": [],
+        "exclude": []
+      },
+      "outcome": "approved",
+      "pass": true,
+      "elapsedMs": 43351,
+      "stats": {
+        "modelCalls": 3,
+        "toolCalls": 2,
+        "steps": 3,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "title": "10元内的两款饮品，单点任选",
+      "summary": "怕腻就先选柠檬水（中杯，¥3.5），点单时可以问能不能做微甜。想喝甜一点、口感浓一些，就选杨枝甘露（中杯，¥7）。两款都在立信新苑食堂二楼糖水粥铺档口。",
+      "satisfaction": "exact",
+      "advisories": [],
+      "items": [
+        {
+          "dishId": "159763a97fa9a9ba16def76fd3c5fa9fd4e0a70427add614861628de8e1bb905",
+          "name": "柠檬水（中杯）",
+          "quantity": 1,
+          "priceLabel": "¥3.5",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:果茶与茶饮",
+              "label": "果茶与茶饮",
+              "subjective": false,
+              "evidence": "已人工核实细分类：果茶与茶饮"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥3.5，落在「¥10 以内」档（按价格计算）"
+            }
+          ]
+        },
+        {
+          "dishId": "f35410891e4b90359df78ca730ecee9105ca78963a3cab01df36284f2bb4a413",
+          "name": "杨枝甘露（中杯）",
+          "quantity": 1,
+          "priceLabel": "¥7",
+          "citedTags": [
+            {
+              "id": "category:drink",
+              "label": "饮品",
+              "subjective": false,
+              "evidence": "已人工核实用途分类：饮品"
+            },
+            {
+              "id": "subcategory:果茶与茶饮",
+              "label": "果茶与茶饮",
+              "subjective": false,
+              "evidence": "已人工核实细分类：果茶与茶饮"
+            },
+            {
+              "id": "price:le10",
+              "label": "¥10 以内",
+              "subjective": false,
+              "evidence": "菜单参考价 ¥7，落在「¥10 以内」档（按价格计算）"
+            }
+          ]
+        }
+      ],
+      "totalCents": null,
+      "budgetCents": 1000,
+      "checks": [
+        {
+          "id": "menu",
+          "label": "菜品 ID 都来自当前菜单",
+          "pass": true
+        },
+        {
+          "id": "price",
+          "label": "价格已知且每道都在预算内",
+          "pass": true
+        },
+        {
+          "id": "constraints",
+          "label": "辣度、忌口、过敏、食堂/店家符合硬约束",
+          "pass": true
+        },
+        {
+          "id": "shape",
+          "label": "单品数量符合候选形式",
+          "pass": true
+        },
+        {
+          "id": "evidence",
+          "label": "每条理由都有证据卡标签支撑",
+          "pass": true
+        }
+      ],
+      "judgeAttempts": [
+        {
+          "pass": true,
+          "violations": []
+        }
+      ]
+    }
+  ]
+}

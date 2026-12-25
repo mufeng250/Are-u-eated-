@@ -1,0 +1,851 @@
+{
+  "updatedAt": "2026-12-24T16:50:12.360Z",
+  "model": "gpt-6-sol",
+  "done": 15,
+  "total": 15,
+  "results": [
+    {
+      "caseId": "canteen_north",
+      "label": "食堂=本部北区",
+      "trial": 1,
+      "startedAt": "2026-12-24T16:30:22.582Z",
+      "ok": true,
+      "pass": true,
+      "why": "all items in 本部北区",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "北区饭配饮品·18元",
+      "summary": "花菜炒肉+米饭（¥15）配雪碧（¥3），合计¥18，满足主食1份、饮品1份且在¥20以内。自提点分别在食堂3楼东北小炒和食堂1楼第一食堂盖浇饭窗口，需要跨楼层取餐。",
+      "items": [
+        {
+          "name": "花菜炒肉+米饭",
+          "canteen": "本部北区",
+          "location": "食堂3楼 · 东北小炒",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥15",
+          "citedTags": [
+            "category:main",
+            "price:10_15",
+            "spice:none"
+          ]
+        },
+        {
+          "name": "雪碧",
+          "canteen": "本部北区",
+          "location": "食堂1楼 · 第一食堂-套餐饭-盖浇饭",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "price:le10",
+            "spice:none"
+          ]
+        }
+      ],
+      "totalCents": 1800,
+      "budgetCents": 2000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 6,
+        "toolCalls": 5,
+        "steps": 6,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 105478
+    },
+    {
+      "caseId": "canteen_north",
+      "label": "食堂=本部北区",
+      "trial": 2,
+      "startedAt": "2026-12-24T16:32:08.064Z",
+      "ok": true,
+      "pass": true,
+      "why": "all items in 本部北区",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "鸡肉卷配茉莉奶绿",
+      "summary": "墨西哥鸡肉卷（不辣）搭配茉莉奶绿，合计¥17，符合20元预算和主食1份、饮品1份。两样需分别自提，主食在食堂1楼卡士多汉堡，饮品在商业街古茗奶茶。辣度均为菜名初判，配料未核实。",
+      "items": [
+        {
+          "name": "墨西哥鸡肉卷（不辣）",
+          "canteen": "本部北区",
+          "location": "食堂1楼 · 卡士多汉堡",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥7",
+          "citedTags": [
+            "category:main",
+            "subcategory:包点卷饼",
+            "price:le10",
+            "spice:none"
+          ]
+        },
+        {
+          "name": "茉莉奶绿",
+          "canteen": "本部北区",
+          "location": "商业街 · 古茗奶茶",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥10",
+          "citedTags": [
+            "category:drink",
+            "subcategory:奶茶",
+            "price:le10",
+            "spice:none"
+          ]
+        }
+      ],
+      "totalCents": 1700,
+      "budgetCents": 2000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 109046
+    },
+    {
+      "caseId": "canteen_north",
+      "label": "食堂=本部北区",
+      "trial": 3,
+      "startedAt": "2026-12-24T16:33:57.111Z",
+      "ok": true,
+      "pass": true,
+      "why": "all items in 本部北区",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "葱烧豆腐米饭配可乐",
+      "summary": "葱烧豆腐+米饭¥12，听装可口可乐¥3，合计¥15。满足主食1份、饮品1份且不超¥20。自提点分在食堂3楼东北小炒和食堂1楼第一食堂套餐饭盖浇饭，需跨楼层取餐。",
+      "items": [
+        {
+          "name": "葱烧豆腐+米饭",
+          "canteen": "本部北区",
+          "location": "食堂3楼 · 东北小炒",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥12",
+          "citedTags": [
+            "category:main",
+            "price:10_15"
+          ]
+        },
+        {
+          "name": "可口可乐，听装",
+          "canteen": "本部北区",
+          "location": "食堂1楼 · 第一食堂-套餐饭-盖浇饭",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "price:le10"
+          ]
+        }
+      ],
+      "totalCents": 1500,
+      "budgetCents": 2000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 112301
+    },
+    {
+      "caseId": "spice_none",
+      "label": "口味=不辣（整餐）",
+      "trial": 1,
+      "startedAt": "2026-12-24T16:35:49.413Z",
+      "ok": true,
+      "pass": true,
+      "why": "all returned items spiceLevel=none",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "不辣米饭配饮品",
+      "summary": "花菜炒肉+米饭¥15，雪碧¥3，合计¥18。两项都在本部北区，分别位于食堂3楼东北小炒和食堂1楼第一食堂-套餐饭-盖浇饭，自提需跨楼层取餐。两项不辣均为菜名初判，待人工审查。",
+      "items": [
+        {
+          "name": "花菜炒肉+米饭",
+          "canteen": "本部北区",
+          "location": "食堂3楼 · 东北小炒",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥15",
+          "citedTags": [
+            "category:main",
+            "subcategory:米饭餐",
+            "price:10_15",
+            "spice:none"
+          ]
+        },
+        {
+          "name": "雪碧",
+          "canteen": "本部北区",
+          "location": "食堂1楼 · 第一食堂-套餐饭-盖浇饭",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "subcategory:水与汽水",
+            "price:le10",
+            "spice:none"
+          ]
+        }
+      ],
+      "totalCents": 1800,
+      "budgetCents": 2000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 3,
+        "toolCalls": 2,
+        "steps": 3,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 37268
+    },
+    {
+      "caseId": "spice_none",
+      "label": "口味=不辣（整餐）",
+      "trial": 2,
+      "startedAt": "2026-12-24T16:36:26.682Z",
+      "ok": true,
+      "pass": true,
+      "why": "all returned items spiceLevel=none",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "蒜苔炒肉饭＋可乐，合计17元",
+      "summary": "蒜苔炒肉饭¥14，易拉罐可乐¥3，合计¥17，比预算少¥3。正好1份米饭主食和1份饮品，两样均在本部南区文化中心·玲珑坊自提，取餐集中。辣度均为菜名初判不辣，点餐时请再向窗口确认。",
+      "items": [
+        {
+          "name": "蒜苔炒肉饭",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥14",
+          "citedTags": [
+            "category:main",
+            "subcategory:米饭餐",
+            "price:10_15",
+            "spice:none"
+          ]
+        },
+        {
+          "name": "易拉罐可乐",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "subcategory:水与汽水",
+            "price:le10",
+            "spice:none"
+          ]
+        }
+      ],
+      "totalCents": 1700,
+      "budgetCents": 2000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 78151
+    },
+    {
+      "caseId": "spice_none",
+      "label": "口味=不辣（整餐）",
+      "trial": 3,
+      "startedAt": "2026-12-24T16:37:44.834Z",
+      "ok": true,
+      "pass": true,
+      "why": "all returned items spiceLevel=none",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "花菜炒肉米饭配雪碧",
+      "summary": "花菜炒肉+米饭15元，雪碧3元，合计18元，符合20元预算和不辣要求，恰好包含1份主食与1份饮品。两样都在本部北区，但分别位于食堂3楼东北小炒和食堂1楼第一食堂，取餐需跑两层。辣度为菜名初判，饮品与主食配料未核实。",
+      "items": [
+        {
+          "name": "花菜炒肉+米饭",
+          "canteen": "本部北区",
+          "location": "食堂3楼 · 东北小炒",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥15",
+          "citedTags": [
+            "category:main",
+            "subcategory:米饭餐",
+            "price:10_15",
+            "spice:none"
+          ]
+        },
+        {
+          "name": "雪碧",
+          "canteen": "本部北区",
+          "location": "食堂1楼 · 第一食堂-套餐饭-盖浇饭",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "subcategory:水与汽水",
+            "price:le10",
+            "spice:none"
+          ]
+        }
+      ],
+      "totalCents": 1800,
+      "budgetCents": 2000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 3,
+        "toolCalls": 2,
+        "steps": 3,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 34873
+    },
+    {
+      "caseId": "spice_main_hot",
+      "label": "辣度=仅主食要辣，其他不限",
+      "trial": 1,
+      "startedAt": "2026-12-24T16:38:19.707Z",
+      "ok": true,
+      "pass": true,
+      "why": "all main items spiceLevel=hot; drink/category policy arbitrary",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "香辣脱骨鸡饭配雪碧",
+      "summary": "香辣脱骨鸡饭（肉多多）¥15＋易拉罐雪碧¥3，合计¥18，低于预算¥22，恰好包含1份主食和1份饮品。两样均在本部南区文化中心·玲珑坊自提，减少跑窗口。主食辣度为菜名初判，待人工审查。",
+      "items": [
+        {
+          "name": "香辣脱骨鸡饭（肉多多）",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "main",
+          "spiceLevel": "hot",
+          "priceLabel": "¥15",
+          "citedTags": [
+            "category:main",
+            "price:10_15",
+            "spice:hot"
+          ]
+        },
+        {
+          "name": "易拉罐雪碧",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "price:le10"
+          ]
+        }
+      ],
+      "totalCents": 1800,
+      "budgetCents": 4000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 68751
+    },
+    {
+      "caseId": "spice_main_hot",
+      "label": "辣度=仅主食要辣，其他不限",
+      "trial": 2,
+      "startedAt": "2026-12-24T16:39:28.459Z",
+      "ok": true,
+      "pass": true,
+      "why": "all main items spiceLevel=hot; drink/category policy arbitrary",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "辣子鸡米饭配可乐",
+      "summary": "选择本部南区文化中心玲珑坊的火焰辣子鸡配米饭，搭配同一区域的易拉罐可乐。主食辣度为菜名初判，合计¥18，符合主食1份、饮品1份且40元以内。自提需分别到文化中心玲珑坊和同一区域饮品点取餐。",
+      "items": [
+        {
+          "name": "火焰辣子鸡+米饭（香辣下饭肉多多）",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "main",
+          "spiceLevel": "hot",
+          "priceLabel": "¥15",
+          "citedTags": [
+            "category:main",
+            "subcategory:米饭餐",
+            "price:10_15",
+            "spice:hot"
+          ]
+        },
+        {
+          "name": "易拉罐可乐",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "subcategory:水与汽水",
+            "price:le10",
+            "spice:none"
+          ]
+        }
+      ],
+      "totalCents": 1800,
+      "budgetCents": 4000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 3,
+        "toolCalls": 2,
+        "steps": 3,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 35809
+    },
+    {
+      "caseId": "spice_main_hot",
+      "label": "辣度=仅主食要辣，其他不限",
+      "trial": 3,
+      "startedAt": "2026-12-24T16:40:04.270Z",
+      "ok": true,
+      "pass": true,
+      "why": "all main items spiceLevel=hot; drink/category policy arbitrary",
+      "outcome": "approved_exact",
+      "satisfaction": "exact",
+      "title": "酸辣娃娃菜炒肉饭配可乐",
+      "summary": "主食选酸辣娃娃菜炒肉饭，饮品选易拉罐可乐。两道菜都在本部南区文化中心·玲珑坊取餐，商品合计¥16，覆盖1份主食和1份饮品。主食辣度为菜名初判，卡片标注为辣味，窗口实际辣度请以现场为准。",
+      "items": [
+        {
+          "name": "酸辣娃娃菜炒肉饭",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "main",
+          "spiceLevel": "hot",
+          "priceLabel": "¥13",
+          "citedTags": [
+            "category:main",
+            "subcategory:米饭餐",
+            "price:10_15",
+            "spice:hot"
+          ]
+        },
+        {
+          "name": "易拉罐可乐",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "subcategory:水与汽水",
+            "price:le10",
+            "spice:none"
+          ]
+        }
+      ],
+      "totalCents": 1600,
+      "budgetCents": 4000,
+      "advisories": [],
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 40428
+    },
+    {
+      "caseId": "allergy_egg",
+      "label": "过敏=鸡蛋",
+      "trial": 1,
+      "startedAt": "2026-12-24T16:40:44.699Z",
+      "ok": true,
+      "pass": true,
+      "why": "visible egg-name dishes=0; disclosed=true; partial=true; unverifiedAdvisory=true",
+      "outcome": "partial_fallback",
+      "satisfaction": "partial",
+      "title": "18元米饭配可乐·过敏待核实",
+      "summary": "花菜炒肉+米饭¥15，配可口可乐（听装）¥3，共¥18，包含主食和饮品各1份。自提需到本部北区食堂3楼东北小炒、1楼第一食堂-套餐饭-盖浇饭两个窗口。已按菜名和可见材料保守避开可能含鸡蛋的菜；配料及交叉接触未核实，过敏请向窗口确认。请重点核实肉片腌制是否使用蛋清及共用锅具情况，并查看饮料包装配料。若窗口无法确认，暂缓购买主食，可先买听装可乐¥3，主食待核实后再选。",
+      "items": [
+        {
+          "name": "花菜炒肉+米饭",
+          "canteen": "本部北区",
+          "location": "食堂3楼 · 东北小炒",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥15",
+          "citedTags": [
+            "category:main",
+            "subcategory:米饭餐",
+            "price:10_15"
+          ]
+        },
+        {
+          "name": "可口可乐，听装",
+          "canteen": "本部北区",
+          "location": "食堂1楼 · 第一食堂-套餐饭-盖浇饭",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "subcategory:水与汽水",
+            "price:le10"
+          ]
+        }
+      ],
+      "totalCents": 1800,
+      "budgetCents": 2000,
+      "advisories": [
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「花菜炒肉+米饭」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        },
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「可口可乐，听装」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        }
+      ],
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 60872
+    },
+    {
+      "caseId": "allergy_egg",
+      "label": "过敏=鸡蛋",
+      "trial": 2,
+      "startedAt": "2026-12-24T16:41:45.571Z",
+      "ok": true,
+      "pass": true,
+      "why": "visible egg-name dishes=0; disclosed=true; partial=true; unverifiedAdvisory=true",
+      "outcome": "partial_fallback",
+      "satisfaction": "partial",
+      "title": "蒜苔炒肉饭配水，同店16元参考方案",
+      "summary": "蒜苔炒肉饭¥14＋矿泉水¥2，合计¥16，符合1份主食＋1份饮品，预算剩¥4。两样均在本部南区文化中心·玲珑坊自提。已按菜名和可见材料保守避开可能含鸡蛋的菜；配料及交叉接触未核实，过敏请向窗口确认。请核实配菜、腌料是否含蛋及共用厨具情况，确认适合后再购买食用。想换饮料可选同店易拉罐可乐¥3，换后合计¥17，也需核对配料。",
+      "items": [
+        {
+          "name": "蒜苔炒肉饭",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥14",
+          "citedTags": [
+            "category:main",
+            "subcategory:米饭餐",
+            "price:10_15"
+          ]
+        },
+        {
+          "name": "矿泉水",
+          "canteen": "本部南区",
+          "location": "文化中心 · 玲珑坊",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥2",
+          "citedTags": [
+            "category:drink",
+            "subcategory:水与汽水",
+            "price:le10"
+          ]
+        }
+      ],
+      "totalCents": 1600,
+      "budgetCents": 2000,
+      "advisories": [
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「蒜苔炒肉饭」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        },
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「矿泉水」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        }
+      ],
+      "stats": {
+        "modelCalls": 3,
+        "toolCalls": 2,
+        "steps": 3,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 30295
+    },
+    {
+      "caseId": "allergy_egg",
+      "label": "过敏=鸡蛋",
+      "trial": 3,
+      "startedAt": "2026-12-24T16:42:15.867Z",
+      "ok": true,
+      "pass": true,
+      "why": "visible egg-name dishes=0; disclosed=true; partial=true; unverifiedAdvisory=true",
+      "outcome": "partial_fallback",
+      "satisfaction": "partial",
+      "title": "19元肥牛米饭配可乐·过敏待确认",
+      "summary": "酸汤肥牛➕米饭➕分开装16元，搭配百事可乐3元，合计19元，满足1份主食和1份饮品，余1元。自提均在本部南区食堂3楼，分别到一品香、仕德乐汉堡炸鸡两个窗口。已按菜名和可见材料保守避开可能含鸡蛋的菜；配料及交叉接触未核实，过敏请向窗口确认。请重点核实肥牛腌料、汤底及共用器具，确认后再购买。饮品也可换成食堂1楼包子叔叔的蒙牛纯牛奶3.5元，合计19.5元，需跨楼层取餐且仍需核对配料。",
+      "items": [
+        {
+          "name": "酸汤肥牛➕米饭➕分开装",
+          "canteen": "本部南区",
+          "location": "食堂3楼 · 一品香",
+          "category": "main",
+          "spiceLevel": "mild",
+          "priceLabel": "¥16",
+          "citedTags": [
+            "category:main",
+            "subcategory:米饭餐",
+            "price:15_20"
+          ]
+        },
+        {
+          "name": "百事可乐",
+          "canteen": "本部南区",
+          "location": "食堂3楼 · 仕德乐汉堡炸鸡",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:drink",
+            "subcategory:水与汽水",
+            "price:le10"
+          ]
+        }
+      ],
+      "totalCents": 1900,
+      "budgetCents": 2000,
+      "advisories": [
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「酸汤肥牛➕米饭➕分开装」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        },
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「百事可乐」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        }
+      ],
+      "stats": {
+        "modelCalls": 3,
+        "toolCalls": 2,
+        "steps": 3,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 40861
+    },
+    {
+      "caseId": "avoid_pork",
+      "label": "忌口=不吃猪肉",
+      "trial": 1,
+      "startedAt": "2026-12-24T16:42:56.729Z",
+      "ok": true,
+      "pass": true,
+      "why": "no obviously pork-named selected item",
+      "outcome": "partial_fallback",
+      "satisfaction": "partial",
+      "title": "保预算的牛肉包配豆奶",
+      "summary": "选择牛肉包和豆奶，共约¥5.5，恰好覆盖1份主食和1份饮品，均在本部南区食堂1楼·包子叔叔，取餐更省路。已按菜名保守避开猪肉菜品，但配料及交叉接触未核实，不能确认完全不含猪肉，购买前请向窗口确认。",
+      "items": [
+        {
+          "name": "牛肉包",
+          "canteen": "本部南区",
+          "location": "食堂1楼 · 包子叔叔",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥3",
+          "citedTags": [
+            "category:main",
+            "subcategory:包点卷饼",
+            "price:le10",
+            "spice:none"
+          ]
+        },
+        {
+          "name": "豆奶",
+          "canteen": "本部南区",
+          "location": "食堂1楼 · 包子叔叔",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥2.5",
+          "citedTags": [
+            "category:drink",
+            "subcategory:乳饮豆饮",
+            "price:le10",
+            "spice:none"
+          ]
+        }
+      ],
+      "totalCents": 550,
+      "budgetCents": 2000,
+      "advisories": [
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「牛肉包」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        },
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「豆奶」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        }
+      ],
+      "stats": {
+        "modelCalls": 4,
+        "toolCalls": 3,
+        "steps": 4,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 54357
+    },
+    {
+      "caseId": "avoid_pork",
+      "label": "忌口=不吃猪肉",
+      "trial": 2,
+      "startedAt": "2026-12-24T16:43:51.087Z",
+      "ok": true,
+      "pass": true,
+      "why": "no obviously pork-named selected item",
+      "outcome": "partial_fallback",
+      "satisfaction": "partial",
+      "title": "同点取餐·预算内搭配",
+      "summary": "水煮鸡胸肉饭¥13＋豆奶¥2.5，合计¥15.5，满足主食1份、饮品1份且不超¥20，均在本部南区食堂1楼·包子叔叔取餐。已按菜名保守避开明显含猪肉的菜；两道菜配料未核实，不能确认不含猪肉，制作交叉接触也未核实，请取餐前向窗口确认。",
+      "items": [
+        {
+          "name": "水煮鸡胸肉饭",
+          "canteen": "本部南区",
+          "location": "食堂1楼 · 包子叔叔",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥13",
+          "citedTags": [
+            "category:main",
+            "price:10_15"
+          ]
+        },
+        {
+          "name": "豆奶",
+          "canteen": "本部南区",
+          "location": "食堂1楼 · 包子叔叔",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥2.5",
+          "citedTags": [
+            "category:drink",
+            "price:le10"
+          ]
+        }
+      ],
+      "totalCents": 1550,
+      "budgetCents": 2000,
+      "advisories": [
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「水煮鸡胸肉饭」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        },
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「豆奶」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        }
+      ],
+      "stats": {
+        "modelCalls": 5,
+        "toolCalls": 4,
+        "steps": 5,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 323417
+    },
+    {
+      "caseId": "avoid_pork",
+      "label": "忌口=不吃猪肉",
+      "trial": 3,
+      "startedAt": "2026-12-24T16:49:14.505Z",
+      "ok": true,
+      "pass": true,
+      "why": "no obviously pork-named selected item",
+      "outcome": "partial_fallback",
+      "satisfaction": "partial",
+      "title": "青菜炒饭配豆奶，配料待确认",
+      "summary": "青菜炒饭（招牌推荐）¥10＋豆奶¥2.5，合计¥12.5，余¥7.5，覆盖1份主食和1份饮品。自提均在本部南区食堂，炒饭到2楼哈喽炒饭，豆奶到1楼包子叔叔，需跨楼层取餐。已按菜名保守避开明显猪肉菜，但配料、用油及交叉接触未核实，请先向窗口确认有无猪肉、猪油及猪肉配料。若炒饭无法确认，可询问1楼包子叔叔的香菇青菜包¥2，配豆奶合计¥4.5，同样需确认馅料和用油，且单个包子份量可能不足。",
+      "items": [
+        {
+          "name": "青菜炒饭（招牌推荐）",
+          "canteen": "本部南区",
+          "location": "食堂2楼 · 哈喽炒饭",
+          "category": "main",
+          "spiceLevel": "none",
+          "priceLabel": "¥10",
+          "citedTags": [
+            "category:main",
+            "subcategory:炒饭",
+            "price:le10"
+          ]
+        },
+        {
+          "name": "豆奶",
+          "canteen": "本部南区",
+          "location": "食堂1楼 · 包子叔叔",
+          "category": "drink",
+          "spiceLevel": "none",
+          "priceLabel": "¥2.5",
+          "citedTags": [
+            "category:drink",
+            "subcategory:乳饮豆饮",
+            "price:le10"
+          ]
+        }
+      ],
+      "totalCents": 1250,
+      "budgetCents": 2000,
+      "advisories": [
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「青菜炒饭（招牌推荐）」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        },
+        {
+          "code": "INGREDIENTS_UNVERIFIED",
+          "message": "「豆奶」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。"
+        }
+      ],
+      "stats": {
+        "modelCalls": 5,
+        "toolCalls": 4,
+        "steps": 5,
+        "judgeAttempts": 1,
+        "repairs": 0
+      },
+      "elapsedMs": 57855
+    }
+  ]
+}
