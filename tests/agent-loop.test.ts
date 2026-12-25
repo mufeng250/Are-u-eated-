@@ -109,7 +109,7 @@ describe("M2 bounded Agent loop with tools, judge feedback and revision", () => 
     expect(lastPayload.history.some((entry: { role: string; pass?: boolean; violations?: { code: string }[] }) => entry.role === "judge" && entry.pass === false && entry.violations?.some((v) => v.code === "OVER_BUDGET"))).toBe(true);
     expect(lastPayload.history.some((entry: { role: string; tool?: string }) => entry.role === "tool_observation" && entry.tool === "search_menu")).toBe(true);
     expect(calls[0].system).toContain("校园点餐规划 Agent");
-    expect(calls[0].system).toContain("法官只核对“菜品是否来自当前菜单”");
+    expect(calls[0].system).toContain("法官仍核对菜单来源、窗口、份数上限、已知价格和明确的食材冲突");
     expect(calls[0].system).not.toContain("- 喜欢热乎的"); // user rules stay data, not concatenated into the identity card
   });
 

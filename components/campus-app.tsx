@@ -192,6 +192,7 @@ export default function CampusApp() {
   }, [visibleKey, ready]);
   function rememberMeal() {
     try {
+      if (window.location.pathname === "/classic") sessionStorage.setItem("campus-bites:detail-return", "1");
       sessionStorage.setItem(
         "campus-bites:meal-view:v1",
         JSON.stringify({

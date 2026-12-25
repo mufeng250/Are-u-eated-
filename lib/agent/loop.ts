@@ -63,7 +63,8 @@ export async function runMealAgent(ctx: AgentContext): Promise<AgentLoopResult> 
   };
   // Deterministic tiered candidate factory: AI chooses/ranks among real bundles; judge still owns correctness.
   const planCandidates = ctx.recommendationType === "bundle" ? buildBundlePlanCandidates({ ctx, toolCtx }) : [];
-  const planCandidateById = new Map(planCandidates.map((candidate) => [candidate.id, candidate]));
+  const visiblePlans = promptViewForCandidates(planCandidates, toolCtx.cardById);
+  const planCandidateById = new Map(planCandidates.slice(0, visiblePlans.length).map(candidate => [candidate.id, candidate]));
   const PLAN_STOP_CODES = new Set(["INGREDIENTS_UNVERIFIED"]);
   let modelCalls = 0;
   let toolCalls = 0;
@@ -139,7 +140,7 @@ export async function runMealAgent(ctx: AgentContext): Promise<AgentLoopResult> 
   emit({
     type: "status",
     stage: "thinking",
-    message: `AI 开始规划：已载入 ${toolCtx.eligibleCards.length} 道可规划菜品。候选池只去掉加料项/未核实套餐等结构项，预算、辣度、过敏/忌口由 AI 结合证据自行把关；可先查标签、看详情，再提交确切方案或折中方案。`,
+    message: `AI 开始规划：已载入 ${toolCtx.eligibleCards.length} 道可规划菜品。已排除加料项、未核实套餐和已知食材冲突，AI 将结合菜单证据规划；可先查标签、看详情，再提交确切方案或折中方案。`,
   });
 
   for (let step = 1; step <= maxSteps; step++) {
@@ -156,11 +157,11 @@ export async function runMealAgent(ctx: AgentContext): Promise<AgentLoopResult> 
         requestedConstraints: ctx.constraints,
         deliverable,
         eligibleSnapshot,
-        note: `当前可规划菜池 ${toolCtx.eligibleCards.length} 道（按已核实分类分布见 eligibleSnapshot）。这个池子没有按预算/辣度/过敏预先筛掉菜品：你必须按 requestedConstraints 和用户原话自行选择。fulfillment=${fulfillment}：pickup 表示自提，优先同一食堂同一层/区域、少跑窗口；delivery 表示外卖，可跨店搭配，商品合计不含配送费。优先为完全满足条件的 final 取证；如果条件互相冲突或证据不足，不要只返回凑不齐，改用 compromise 交可执行折中方案。`,
+        note: `当前可规划菜池 ${toolCtx.eligibleCards.length} 道（按已核实分类分布见 eligibleSnapshot）。这个池子已排除已知食材冲突，配料不全仍需谨慎：你必须按 requestedConstraints 和用户原话自行选择。fulfillment=${fulfillment}：pickup 表示自提，优先同一食堂同一层/区域、少跑窗口；delivery 表示外卖，可跨店搭配，商品合计不含配送费。优先为完全满足条件的 final 取证；如果条件互相冲突或证据不足，不要只返回凑不齐，改用 compromise 交可执行折中方案。`,
       },
       userRules: ctx.userRules?.trim() ? ctx.userRules.trim() : null,
       personalHints: ctx.personalHints?.slice(0, 8) ?? [],
-      planCandidates: ctx.recommendationType === "bundle" ? promptViewForCandidates(planCandidates, toolCtx.cardById) : null,
+      planCandidates: ctx.recommendationType === "bundle" ? visiblePlans : null,
       remainingSteps: maxSteps - step + 1,
       remainingRepairs: Math.max(0, maxRepairs - judgeFailures),
       history: history.slice(-24),
@@ -251,7 +252,7 @@ export async function runMealAgent(ctx: AgentContext): Promise<AgentLoopResult> 
       // override its soft-preference judgement with arbitrary cheap candidates.
       const autoExact: EvaluatedPlan[] = [];
       for (const candidate of planCandidates) {
-        if (chosenExact.length + autoExact.length >= Math.min(3, ids.length)) break;
+        if (chosenExact.length + chosenPartial.length + autoExact.length >= Math.min(3, ids.length)) break;
         if (evaluated.has(candidate.id)) continue;
         const proposal = proposalForCandidate(candidate, toolCtx);
         const strict = judgeProposal(proposal, judgeCtx);
@@ -308,7 +309,7 @@ export async function runMealAgent(ctx: AgentContext): Promise<AgentLoopResult> 
         type: "status",
         stage: "judging",
         message: membershipOnly
-          ? "AI 提交了折中方案；法官只核对菜品是否都来自当前菜单，取舍项作为提示披露…"
+          ? "AI 提交了折中方案；正在核对菜单、价格、窗口及明确的忌口冲突，并标注取舍…"
           : "方案已提交，法官正在逐项核对菜单事实、预算、硬约束与引用证据…",
       });
       const verdict = membershipOnly ? judgeMembershipProposal(proposal, judgeCtx) : judgeProposal(proposal, judgeCtx);

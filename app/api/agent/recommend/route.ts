@@ -7,10 +7,9 @@ import { getMenu, dbConfigured } from "@/lib/db";
 import { sampleMenu } from "@/lib/sample-menu";
 import { withSpiceEvidence } from "@/lib/spice";
 import { constraintsSchema, defaultConstraints, type Constraints } from "@/lib/types";
-import { parseLocal, mergeExtracted } from "@/lib/engine";
+import { agentConstraints } from "@/lib/engine";
 import { detectExcludedFoods, detectMealIntent, detectStore } from "@/lib/intent";
 import { feedbackSummaries } from "@/lib/feedback";
-import { aiJson } from "@/lib/ai";
 import { loadPersonal } from "@/lib/personalization";
 import { rankPersonal, personalReason } from "@/lib/personalization-engine";
 import { buildEvidenceCards } from "@/lib/knowledge/cards";
@@ -25,7 +24,7 @@ async function extractConstraints(message: string, base: Constraints, model: Mod
   const raw = await model(AGENT_EXTRACT_PROMPT, JSON.stringify({ message }), signal);
   const parsed = constraintsSchema.safeParse(raw);
   if (!parsed.success) throw new AppError(502, "AI 未能正确理解需求，请换个说法或重试。");
-  return mergeExtracted(base, parsed.data);
+  return agentConstraints(message, base, parsed.data);
 }
 
 export async function POST(request: Request) {
@@ -44,9 +43,8 @@ export async function POST(request: Request) {
 
     async function execute(emit: (event: AgentTraceEvent) => void, signal?: AbortSignal) {
       emit({ seq: 0, type: "status", stage: "thinking", message: "AI 正在理解预算、口味、忌口与用餐方式…" });
-      const base = parseLocal(input.message, input.constraints ?? defaultConstraints);
-      base.exclude = [...new Set([...base.exclude, ...detectExcludedFoods(input.message)])].slice(0, 15);
-      const constraints = await extractConstraints(input.message, base, model, signal);
+      const constraints = await extractConstraints(input.message, input.constraints ?? defaultConstraints, model, signal);
+      constraints.exclude = [...new Set([...constraints.exclude, ...detectExcludedFoods(input.message)])].slice(0, 15);
 
       const menu = (dbConfigured() ? await getMenu(input.mode) : input.mode === "demo" ? sampleMenu : []).map(withSpiceEvidence);
       if (!menu.length) throw new AppError(503, input.mode === "demo" ? "云端尚无网络示例菜单，请先由维护者初始化。" : "真实校园菜单尚未就绪，可以先体验示例模式。");
@@ -92,7 +90,7 @@ export async function POST(request: Request) {
     }
 
     if (!wantsStream) {
-      const outcome = await execute(() => {});
+      const outcome = await execute(() => {}, request.signal);
       if (!outcome.ok) throw new AppError(422, outcome.error);
       return NextResponse.json(outcome.result, { headers: { "Cache-Control": "no-store" } });
     }

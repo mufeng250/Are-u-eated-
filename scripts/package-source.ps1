@@ -1,12 +1,13 @@
 ﻿$ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path -Parent $PSScriptRoot
-$taskDestination = Join-Path (Split-Path -Parent $taskRoot) 'campus-bites-personalized.zip'
-$taskNames = @('docs','app','components','lib','cloudbase','public','scripts','tests','.env.example','.gitignore','AGENTS.md','README.md','DEMO.md','VALIDATION.md','next-env.d.ts','next.config.ts','package.json','package-lock.json','postcss.config.mjs','start-local.cmd','tsconfig.json','vitest.config.ts')
+$taskDestination = Join-Path (Split-Path -Parent $taskRoot) ((Split-Path -Leaf $taskRoot) + '.zip')
+$taskNames = @('docs','app','components','lib','mcp','cloudbase','public','scripts','tests','.env.example','.gitignore','AGENTS.md','README.md','DEMO.md','VALIDATION.md','next-env.d.ts','next.config.ts','package.json','package-lock.json','postcss.config.mjs','start-local.cmd','tsconfig.json','vitest.config.ts')
 $taskPaths = $taskNames | ForEach-Object { Join-Path $taskRoot $_ }
 Compress-Archive -LiteralPath $taskPaths -DestinationPath $taskDestination -Force
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $taskArchive = [System.IO.Compression.ZipFile]::OpenRead($taskDestination)
 try {
+  if (-not ($taskArchive.Entries.FullName -match '^mcp[/\\]server\.ts$')) { throw 'MCP entry point missing.' }
   $taskSensitiveValues = @()
   $taskEnvPath = Join-Path $taskRoot '.env.local'
   if (Test-Path -LiteralPath $taskEnvPath) {

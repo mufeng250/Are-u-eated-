@@ -11,6 +11,7 @@ import AgentPlanCards from "./agent-plan-cards";
 import DishImageSearch from "./dish-image-search";
 import PersonalizedPicks from "./personalized-picks";
 import FilterDropdown from "./filter-dropdown";
+import { useCart } from "./cart-provider";
 import { useViewer } from "./user-provider";
 import {
   categoryLabels,
@@ -136,10 +137,12 @@ function TraceRow({ event }: { event: AgentTraceEvent }) {
 }
 
 export default function AgentPlanner() {
-  const { user, ready: viewerReady, aiSettings, aiReady, openLogin, openApi, setAiBusy } = useViewer();
+  const { setMode: setCartMode } = useCart();
+  const { agentReturn, user, ready: viewerReady, aiSettings, aiReady, openLogin, openApi, setAiBusy } = useViewer();
   const sidebar = useSidebar();
   const router = useRouter();
   const [mode, setMode] = useState<"live" | "demo">("live");
+  useEffect(() => setCartMode(mode), [mode, setCartMode]);
   const [recommendationType, setRecommendationType] = useState<"single" | "bundle">("bundle");
   const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">("pickup");
   const [composition, setComposition] = useState<Composition>({ ...defaultComposition });
@@ -176,6 +179,33 @@ export default function AgentPlanner() {
     const stored = localStorage.getItem(rulesKey) || "";
     setRules(stored); setRulesSaved(stored); setRulesNotice("");
   }, [rulesKey]);
+  const previousOwner = useRef(user?.id);
+  useEffect(() => {
+    if (previousOwner.current && previousOwner.current !== user?.id) {
+      abortRef.current?.abort();
+      setBusy(false); setMessage(""); setResult(null); setTrace([]); setError("");
+      setConstraints({ ...defaultConstraints }); setAvoidText(""); setAllergyText("");
+    }
+    previousOwner.current = user?.id;
+    const view = agentReturn.current;
+    agentReturn.current = null;
+    if (!view || view.owner !== user?.id || new URLSearchParams(window.location.search).has("new")) return;
+    setMode(view.result.mode); setFulfillment(view.result.fulfillment);
+    setComposition(view.composition); setRecommendationType(view.recommendationType);
+    setConstraints(view.constraints); setMessage(view.message);
+    setAvoidText(view.avoidText); setAllergyText(view.allergyText);
+    setResult(view.result); setTrace(view.result.trace); setHasWorkedOnThisPage(true);
+    const frame = requestAnimationFrame(() => window.scrollTo(0, view.scroll));
+    return () => cancelAnimationFrame(frame);
+  }, [user?.id, agentReturn]);
+
+  function rememberResult() {
+    if (result && user) agentReturn.current = {
+      owner: user.id, result, composition, recommendationType, constraints,
+      message, avoidText, allergyText, scroll: window.scrollY,
+    };
+  }
+
   useEffect(() => () => abortRef.current?.abort(), []);
   useEffect(() => () => { setAiBusy(false); }, [setAiBusy]);
   useEffect(() => { setAiBusy(busy); return () => setAiBusy(false); }, [busy, setAiBusy]);
@@ -206,7 +236,7 @@ export default function AgentPlanner() {
 
   const configured = !!user && aiSettings?.configured === true;
   const anyBusy = busy || visionBusy;
-  const modeLabel = mode === "live" ? "校园真实菜单 253 道" : "网络历史示例 120 道";
+  const modeLabel = mode === "live" ? "校园真实菜单" : "网络历史示例";
   const compositionTotal = useMemo(() => Object.values(composition).reduce((a, b) => a + b, 0), [composition]);
   const partial = result?.satisfaction === "partial";
   const budgetOverCents = result && partial && result.totalCents !== null && result.budgetCents !== null ? result.totalCents - result.budgetCents : 0;
@@ -233,6 +263,7 @@ export default function AgentPlanner() {
   function stopRun() {
     abortRef.current?.abort();
     setBusy(false);
+    setError("已停止本次规划，保留已经发生的轨迹。");
   }
 
   function resetAll() {
@@ -294,6 +325,7 @@ export default function AgentPlanner() {
         body: JSON.stringify({ mode, message: text, recommendationType, fulfillment, composition, constraints, rules: rules.trim() }),
         signal: controller.signal,
       });
+      if (controller.signal.aborted) return;
       if (response.status === 401) openLogin();
       if (response.status === 428) openApi();
       if (!response.ok) {
@@ -323,6 +355,7 @@ export default function AgentPlanner() {
       };
       while (true) {
         const { value, done } = await reader.read();
+        if (controller.signal.aborted) return;
         if (done) break;
         buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
         let index = buffer.indexOf("\n\n");
@@ -336,11 +369,12 @@ export default function AgentPlanner() {
       if (streamError) setError(streamError);
       else if (!receivedResult) setError("连接已结束，但没有收到最终方案，请重试。");
     } catch (cause) {
-      if (controller.signal.aborted) setError("已停止本次规划，保留已经发生的轨迹。");
-      else setError(cause instanceof Error ? cause.message : "AI 规划请求失败，请重试。");
+      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "AI 规划请求失败，请重试。");
     } finally {
-      if (abortRef.current === controller) abortRef.current = null;
-      setBusy(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setBusy(false);
+      }
     }
   }
 
@@ -385,7 +419,7 @@ export default function AgentPlanner() {
               {mode === "demo" && (
                 <div className="demo-notice">
                   <Sparkles size={15} />
-                  <span><strong>网络历史示例</strong> · 120 道历史资料，价格仅作演示，非店家当前菜单。</span>
+                  <span><strong>网络历史示例</strong> · 历史价格仅供演示，实际售价以窗口为准。</span>
                 </div>
               )}
               <form
@@ -574,7 +608,7 @@ export default function AgentPlanner() {
             )}
 
             {result && result.recommendationType === "bundle" && result.plans?.length ? (
-              <AgentPlanCards result={result} />
+              <AgentPlanCards result={result} onDish={rememberResult} />
             ) : result && (
               <section className="agent-result">
                 <div className="agent-result-head">
@@ -636,7 +670,7 @@ export default function AgentPlanner() {
                   {result.items.map(({ card, quantity, citedTags }) => (
                     <article key={card.dishId} className="agent-dish">
                       <div className="agent-dish-top">
-                        <div><h3><Link href={`/dishes/${encodeURIComponent(card.dishId)}?mode=${result.mode}`}>{card.name}</Link></h3><p>{card.canteen}{card.location ? ` · ${card.location}` : ""}</p></div>
+                        <div><h3><Link onNavigate={rememberResult} href={`/dishes/${encodeURIComponent(card.dishId)}?mode=${result.mode}`}>{card.name}</Link></h3><p>{card.canteen}{card.location ? ` · ${card.location}` : ""}</p></div>
                         <div className="agent-dish-price">{quantity > 1 && <span>×{quantity}</span>}<strong>{card.priceLabel}</strong></div>
                       </div>
                       <div className="agent-dish-facts">

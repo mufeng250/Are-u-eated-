@@ -1,6 +1,6 @@
 import { ZodError } from "zod";
 import { AppError } from "../errors";
-import { filterMenu } from "../engine";
+import { dietaryConflict, filterMenu } from "../engine";
 import { mealCategories } from "../meal-types";
 import { compactCard } from "../knowledge/cards";
 import { getVocabulary, searchCards } from "../knowledge/retrieval";
@@ -19,8 +19,8 @@ export type AgentToolContext = {
   cards: DishEvidenceCard[];
   cardById: Map<string, DishEvidenceCard>;
   /**
-   * 可规划菜池：只做了结构性过滤（去掉加料选项/未核实套餐/无价格项）。
-   * 预算、辣度、过敏、忌口不再由服务端预先判死——AI 必须读卡片自行遵守，
+   * 可规划菜池排除加料选项、未核实套餐、无价格项和已知食材冲突。
+   * 缺失配料证据时可以提供标明风险的参考，
    * 确切的 final 仍由严格法官审核；证据不足/凑不齐时可用 compromise 交折中方案。
    */
   eligibleCards: DishEvidenceCard[];
@@ -44,6 +44,7 @@ export function buildAgentToolContext(
   // mild spice alternatives) belong to the AI planner, not this pre-filter.
   const retrievalConstraints: Constraints = {
     ...constraints,
+    store: recommendationType === "bundle" ? null : constraints.store,
     budget: null,
     spice: "any",
     spiceByCategory: undefined,
@@ -51,7 +52,7 @@ export function buildAgentToolContext(
     avoid: [],
     allergies: [],
   };
-  const allowedIds = new Set(filterMenu(menu, retrievalConstraints, [], recommendationType).map((dish) => dish.id));
+  const allowedIds = new Set(filterMenu(menu, retrievalConstraints, [], recommendationType).filter(dish => !dietaryConflict(dish, constraints)).map((dish) => dish.id));
   const cardById = new Map(cards.map((card) => [card.dishId, card]));
   let eligibleCards = cards.filter((card) => {
     if (!allowedIds.has(card.dishId)) return false;

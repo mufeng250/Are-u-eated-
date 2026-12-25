@@ -11,7 +11,17 @@ import {
 import AiSettingsDialog from "./ai-settings-dialog";
 import type { AiSettingsView } from "@/lib/ai-settings-types";
 import EmailLogin, { userApi, type Viewer } from "./email-login";
+import type { AgentResult } from "@/lib/agent/types";
+import type { Composition } from "@/lib/meal-types";
+import type { Constraints } from "@/lib/types";
+
+type AgentView = {
+  owner: string; result: AgentResult; composition: Composition; constraints: Constraints;
+  message: string; avoidText: string; allergyText: string; scroll: number;
+  recommendationType: "single" | "bundle";
+};
 type UserState = {
+  agentReturn: React.RefObject<AgentView | null>;
   aiSettings: AiSettingsView|null;
   aiReady: boolean;
   apiOpen: boolean;
@@ -41,6 +51,9 @@ export default function UserProvider({ children }: { children: ReactNode }) {
   const [aiState,setAiState]=useState<{owner:string;data:AiSettingsView}|null>(null);
   const owner=user?.id||null,ownerRef=useRef(owner),aiVersion=useRef(0);
   ownerRef.current=owner;
+  // Only keep the last meal in this tab's memory while navigating into a dish.
+  const agentReturn = useRef<AgentView | null>(null);
+  useEffect(() => { agentReturn.current = null; }, [owner]);
   const refreshAi=useCallback(async()=>{
     const version=++aiVersion.current;
     if(!owner){setAiState(null);return;}
@@ -78,6 +91,7 @@ export default function UserProvider({ children }: { children: ReactNode }) {
   return (
     <UserContext.Provider
       value={{
+        agentReturn,
         aiSettings:aiState?.owner===owner?aiState!.data:null,
         aiReady:!owner||aiState?.owner===owner,
         apiOpen,aiBusy,setAiBusy,

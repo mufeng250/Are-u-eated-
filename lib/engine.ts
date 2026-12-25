@@ -1,8 +1,9 @@
 import { matchesSpicePolicy,effectiveSpice,isDrinkWithoutSpice,extractScopedSpicePhrases } from "./spice";
+import { mealCategories } from "./meal-types";
 import type { Constraints, MenuItem, Recommendation } from "./types";
 
 const aliases: Record<string, string[]> = {
-  鸡蛋: ["鸡蛋", "蛋液", "蛋黄", "蛋白", "鸭蛋", "鹌鹑蛋"],
+  鸡蛋: ["鸡蛋", "蛋炒", "炒蛋", "煎蛋", "卤蛋", "蛋花", "荷包蛋", "蒸蛋", "茶叶蛋", "蛋饼", "蛋液", "蛋黄", "蛋白", "鸭蛋", "鹌鹑蛋"],
   蛋: ["鸡蛋", "鸭蛋", "蛋液", "蛋黄", "蛋白"],
   花生: ["花生", "花生油"],
   牛奶: ["牛奶", "奶酪", "奶油", "乳清", "黄油"],
@@ -15,8 +16,20 @@ const aliases: Record<string, string[]> = {
   香菜: ["香菜", "芫荽"],
 };
 function contains(text: string, token: string) {
-  return (aliases[token] || [token]).some((word) => text.includes(word));
+  return text.includes(token) || (Object.hasOwn(aliases, token) && aliases[token].some((word) => text.includes(word)));
 }
+/** Check visible conflicts independently of whether the ingredient list is complete. */
+export function dietaryConflict(item: MenuItem, c: Constraints) {
+  const excluded = new Set(c.exclude);
+  const names = { main: ["主食"], snack: ["配菜", "小吃"], drink: ["饮料", "饮品"], soup: ["汤"], dessert: ["甜品", "甜点"] };
+  for (const category of mealCategories) {
+    const covered = item.category === category || (item.meal_kind === "combo" && (item.combo_parts?.[category] ?? 0) > 0);
+    if (covered && (excluded.has(category) || names[category].some(name => excluded.has(name)))) return true;
+  }
+  const text = [item.name, ...item.ingredients].join(" ");
+  return [...c.exclude, ...c.avoid, ...c.allergies].some(token => contains(text, token));
+}
+
 export function filterMenu(
   menu: MenuItem[],
   c: Constraints,
@@ -31,14 +44,11 @@ export function filterMenu(
     if(c.store&&(item.location||"").split(/[·｜|]/).at(-1)?.trim()!==c.store)return false;
     if (!matchesSpicePolicy(item,c,spiceScope)) return false;
     if (item.is_option) return false; // 加饭/加粉/加量这类不是菜品
-    const searchable = [item.name, ...item.ingredients].join(" ");
-    if (c.exclude.some((x) => contains(searchable, x))) return false;
+    if (dietaryConflict(item, c)) return false;
     if (
       (c.avoid.length || c.allergies.length) &&
       (!item.ingredients_verified || !item.ingredients.length)
     )
-      return false;
-    if ([...c.avoid, ...c.allergies].some((x) => contains(searchable, x)))
       return false;
     return true;
   });
@@ -130,6 +140,18 @@ export function mergeExtracted(
     ].slice(0, 15),
   };
 }
+/** An explicit filter on the Agent form takes precedence over text/model guesses. */
+export function agentConstraints(message: string, form: Constraints, extracted: Partial<Constraints>) {
+  const result = mergeExtracted(parseLocal(message, form), extracted);
+  if (form.budget !== null) result.budget = Math.min(form.budget, result.budget ?? form.budget);
+  if (form.spice !== "any") {
+    result.spice = form.spice;
+    result.spiceByCategory = form.spiceByCategory;
+    result.allowUnknownSpice = form.allowUnknownSpice;
+  }
+  return result;
+}
+
 export function selectRanked(
   candidates: MenuItem[],
   ids: string[],

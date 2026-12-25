@@ -70,6 +70,20 @@ describe("vision search: controlled tags -> coarse recall -> visual rerank", () 
     expect(loader).toHaveBeenCalledWith("/menu-photos/chicken.jpg");
   });
 
+  it("skips a corrupt reference and renumbers remaining photos before reranking", async () => {
+    const jpeg = await tinyJpeg("#bd5511");
+    const model = vi.fn().mockResolvedValueOnce(chickenRiceObservation).mockResolvedValueOnce({
+      closeEnough: true, topPick: 1, reason: "可见米饭",
+      matches: [{ candidate: 1, verdict: "similar", confidence: 0.81, samePoints: ["米饭"], differences: [] }],
+    });
+    const result = await findSimilarDishes({
+      menu: [menu[0], menu[2]], queryJpeg: jpeg, model,
+      imageLoader: async (url) => url.includes("chicken") ? Buffer.from("broken") : jpeg,
+    });
+    expect(result.rerankedCount).toBe(1);
+    expect(result.matches[0]?.dishId).toBe("v-egg-rice");
+  });
+
   it("returns honest not_found when visual rerank says only loosely related or below threshold", async () => {
     let call = 0;
     const model: VisionModelCall = async () => {

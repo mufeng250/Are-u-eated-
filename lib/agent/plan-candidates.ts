@@ -1,4 +1,4 @@
-import { bundleCandidates, sameStoreCandidates } from "../bundle-engine";
+import { anchoredCandidates, bundleCandidates, sameStoreCandidates } from "../bundle-engine";
 import { formatYuan } from "../knowledge/tags";
 import type { DishEvidenceCard } from "../knowledge/tags";
 import { categoryLabels, compositionLabel, type Composition } from "../meal-types";
@@ -22,9 +22,7 @@ type ToolPool = { cards: DishEvidenceCard[]; cardById: Map<string, DishEvidenceC
 type LegacyCandidate = { id: string; items: { dish: MenuItem; quantity: number }[]; totalCents: number };
 
 const storeLabel = (dish: { location?: string | null; canteen: string; name?: string }) => {
-  const raw = (dish.location || "").trim();
-  if (!raw) return dish.canteen;
-  return raw;
+  return [dish.canteen, dish.location].filter(Boolean).join(" · ");
 };
 const areaLabel = (dish: { location?: string | null; canteen: string }) => `${dish.canteen}|${(dish.location || "").split(/[·｜|]/)[0].trim()}`;
 
@@ -66,6 +64,9 @@ export function buildBundlePlanCandidates(input: { ctx: AgentContext; toolCtx: T
   const out: BundlePlanCandidate[] = [];
   const seenIds = new Set<string>();
 
+  const anchor = ctx.constraints.store;
+  const atAnchor = (dish: MenuItem) => (dish.location ?? "").split(/[·｜|]/).at(-1)?.trim() === anchor;
+
   // Tier 0: one verified ready-made combo SKU covers everything requested. A combo may
   // carry a bonus course (e.g. burger set includes fries) when the user did not exclude it;
   // the judge uses the same allowance only for verified combo SKUs, never for loose extras.
@@ -74,7 +75,7 @@ export function buildBundlePlanCandidates(input: { ctx: AgentContext; toolCtx: T
     const parts = card.comboParts ?? {};
     const covers = (["main", "snack", "drink", "soup", "dessert"] as const).every((cat) => (parts[cat] ?? 0) >= ctx.composition[cat]);
     const dish = menuById.get(card.dishId);
-    if (!covers || !dish) continue;
+    if (!covers || !dish || (anchor && !atAnchor(dish))) continue;
     const extras = (["main", "snack", "drink", "soup", "dessert"] as const)
       .filter((cat) => (parts[cat] ?? 0) > ctx.composition[cat] && !ctx.constraints.exclude.includes(cat))
       .map((cat) => `${categoryLabels[cat]}多 ${(parts[cat] ?? 0) - ctx.composition[cat]} 份`);
@@ -95,6 +96,7 @@ export function buildBundlePlanCandidates(input: { ctx: AgentContext; toolCtx: T
   const add = (candidates: LegacyCandidate[]) => {
     for (const candidate of candidates) {
       if (!candidate.items.length || candidate.totalCents > budgetCents) continue;
+      if (anchor && !candidate.items.some(({ dish }) => atAnchor(dish))) continue;
       const firstCard = byId.get(candidate.items[0].dish.id);
       if (!firstCard) continue;
       const primary = candidate.items.find((row) => byId.get(row.dish.id)?.mealKind === "combo") ?? candidate.items[0];
@@ -109,9 +111,10 @@ export function buildBundlePlanCandidates(input: { ctx: AgentContext; toolCtx: T
   };
 
   // Tier 1: every item from the exact same shop/window. Scope is always "store" — never legacy pickup "area".
-  try { add(sameStoreCandidates(singles, structural, ctx.composition, ctx.mode, [], "store").candidates.slice(0, 60) as LegacyCandidate[]); } catch { /* generator failure must not crash Agent */ }
+  add(sameStoreCandidates(anchor ? singles.filter(atAnchor) : singles, structural, ctx.composition, ctx.mode, [], "store").candidates);
   // Tier 2: globally assembled loose items; classify afterwards so same-shop results are not mislabelled cross-store.
-  try { add(bundleCandidates(singles, structural, ctx.composition, ctx.mode, [], undefined).candidates.slice(0, 80) as LegacyCandidate[]); } catch { /* candidate factory is best-effort */ }
+  if (anchor) add(anchoredCandidates(singles, structural, ctx.composition, ctx.mode, anchor)?.candidates ?? []);
+  add(bundleCandidates(singles, structural, ctx.composition, ctx.mode).candidates);
 
   const rank: Record<BundlePlanCandidate["tier"], number> = { ready_combo: 0, same_store: 1, cross_store: 2 };
   out.sort((a, b) => rank[a.tier] - rank[b.tier]

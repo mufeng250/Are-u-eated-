@@ -49,7 +49,14 @@ export default function DishDetail({
     [selected, setSelected] = useState<string[]>([]),
     [failedImage, setFailedImage] = useState(false);
   const [mine, setMine] = useState<OwnFeedback>({ reaction: 0, tags: [] });
-  const { user, openLogin } = useViewer();
+  const { user, openLogin, agentReturn } = useViewer();
+  const [returnHref, setReturnHref] = useState("/");
+  useEffect(() => {
+    if (agentReturn.current) return;
+    try {
+      if (sessionStorage.getItem("campus-bites:detail-return") === "1") setReturnHref("/classic?restore=1");
+    } catch { /* Session storage may be unavailable. */ }
+  }, [agentReturn]);
   const viewed=useRef("");
   useEffect(()=>{if(data?.dish.id&&user){const key=`${user.id}:${mode}:${id}`;if(viewed.current!==key){viewed.current=key;trackBehavior(id,mode,"view");}}},[data?.dish.id,user?.id,id,mode]);
   const sidebar = useSidebar();
@@ -193,7 +200,7 @@ export default function DishDetail({
       <AppSidebar
         sidebar={sidebar}
         onNewMeal={() => router.push("/?new=1")}
-        onNavigate={(tab) => router.push(`/?restore=1&tab=${tab}`)}
+        onNavigate={(tab) => router.push(tab === "today" ? "/" : `/classic?restore=1&tab=${tab}`)}
       />
       <div className="main-shell">
         <main className="dish-shell">
@@ -203,7 +210,7 @@ export default function DishDetail({
               <span>这一餐的好选择</span>
             </div>
             <div className="dish-header-actions">
-              <Link className="text-button" href="/?restore=1">
+              <Link className="text-button" href={returnHref}>
                 <ArrowLeft size={15} />
                 返回这一餐
               </Link>
@@ -222,7 +229,7 @@ export default function DishDetail({
               <button className="secondary-button" onClick={() => void load()}>
                 重试
               </button>
-              <Link href="/?restore=1" className="primary-button">
+              <Link href={returnHref} className="primary-button">
                 回去看看其他选择
               </Link>
             </section>

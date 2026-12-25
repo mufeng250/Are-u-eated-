@@ -22,7 +22,7 @@ function spiceRequirement(c: Constraints) {
   const scoped = (Object.entries(c.spiceByCategory ?? {}) as [MealCategory, Constraints["spice"] | undefined][])
     .filter(([, level]) => level && level !== "any") as [MealCategory, Exclude<Constraints["spice"], "any">][];
   if (scoped.length) {
-    return `辣度：${scoped.map(([cat, level]) => `${categoryLabels[cat]}要${spiceLabels[level]}`).join("、")}，其他类别不限`;
+    return `辣度：${scoped.map(([cat, level]) => `${categoryLabels[cat]}要${spiceLabels[level]}`).join("、")}，其他类别${c.spice === "any" ? "不限" : spiceLabels[c.spice]}`;
   }
   return c.spice === "any" ? "辣度：不限" : `辣度：${c.spice === "none" ? "不辣" : spiceLabels[c.spice]}`;
 }
@@ -89,6 +89,18 @@ export function buildCompromiseDisclosure(input: DisclosureInput): CompromiseDis
         actual: `当前合计：¥${yuan(total)}`,
         difference: `超出预算 ¥${yuan(over)}；若保留当前方案，预算需至少增加到约 ¥${yuan(total)}。`,
       });
+    } else if (recommendationType === "single" && c.budget !== null) {
+      const budget = Math.floor(c.budget * 100 + 0.000001);
+      for (const v of overRows) {
+        const dish = byId.get(v.dishId ?? "");
+        if (!dish || dish.price == null) continue;
+        const price = Math.round(dish.price * 100);
+        addReason(`「${dish.name}」单价 ¥${yuan(price)}，比预算多 ¥${yuan(price - budget)}`);
+        addDiff({
+          code: "OVER_BUDGET", requirement: `单品不超过 ¥${yuan(budget)}`,
+          actual: `${dish.name} ¥${yuan(price)}`, difference: `这道菜超出预算 ¥${yuan(price - budget)}。`,
+        });
+      }
     } else {
       const names = dishNames(overRows.map((v) => v.dishId), byId);
       addReason(`预算不足：${names.length ? `「${names.join("、")}」` : "所选菜品"}超出预算`);

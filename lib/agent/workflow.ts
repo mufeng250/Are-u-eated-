@@ -78,7 +78,7 @@ export function deriveAgentWorkflow(trace: AgentTraceEvent[], busy: boolean, res
   const hasPartialPlan = result?.satisfaction === "partial" || !!result?.plans?.some((plan) => plan.satisfaction === "partial");
   const hasExactPlan = result?.satisfaction === "exact" || !!result?.plans?.some((plan) => plan.satisfaction === "exact");
   let verifyState: WorkflowStageState = "idle";
-  let verifyDetail = "确切方案严格核验；折中只核来源";
+  let verifyDetail = "核对菜单和限制，标明折中项";
   if (result) {
     verifyState = "done";
     verifyDetail = hasPartialPlan && !hasExactPlan ? `第 ${Math.max(1, judges.length)} 次来源核验通过 · 折中` : hasPartialPlan && hasExactPlan ? `已逐套核验 ${result.plans?.length ?? 1} 套 · 含折中参考` : `第 ${judges.length} 次核验通过 · 全部要求满足`;

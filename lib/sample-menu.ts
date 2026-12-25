@@ -1,4 +1,5 @@
 import type { MenuItem } from "./types";
+import audit from "../docs/menu-audit.json";
 import { sampleCategory } from "./sample-categories";
 export const MENU_SOURCE =
   "https://www.lixin.edu.cn/gk/xxgklm/hqbz/hjstgl/116666.htm";
@@ -141,6 +142,8 @@ groups.push(
     ],
   },
 );
+// Reuse the same reviewed evidence as the database, never infer verification from a name.
+const reviewedDemo = audit.filter(row => row.mode === "demo" && row.metadata.category_verified);
 export const sampleMenu: MenuItem[] = groups
   .flatMap((group) =>
     group.items.map(([name, price, portion]) => ({
@@ -165,7 +168,16 @@ export const sampleMenu: MenuItem[] = groups
       } : {}),
     })),
   )
-  .map((item, index) => ({
-    ...item,
-    id: `sample-${String(index + 1).padStart(3, "0")}`,
-  }));
+  .map((item, index) => {
+    const review = reviewedDemo.find(row =>
+      row.name === item.name && row.location === item.location && row.verifiedAt === item.verified_at &&
+      row.sourceUrl === item.source_url && row.sourceDate === item.source_date &&
+      row.metadata.category === item.category && row.metadata.meal_kind === "single" && !row.metadata.is_option
+    );
+    return {
+      ...item,
+      id: `sample-${String(index + 1).padStart(3, "0")}`,
+      category_verified: !!review,
+      ...(review ? { meal_kind: "single" as const, subcategory: review.metadata.subcategory } : {}),
+    };
+  });

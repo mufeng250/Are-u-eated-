@@ -29,8 +29,16 @@ function badgeSvg(label: string, query = false) {
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="38" height="26"><rect x="0" y="0" width="38" height="26" rx="7" fill="${query ? "#d43830" : "#342b24"}" fill-opacity="0.92"/><text x="19" y="19" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#ffffff">${label}</text></svg>`);
 }
 
+function fitTile(buffer: Buffer) {
+  return sharp(buffer).rotate().resize({ width: TILE_W - 8, height: TILE_H - 8, fit: "contain", background: "#fbf7f1" }).jpeg({ quality: 82 }).toBuffer();
+}
+
 /** Compose the query (Q) and candidate reference photos (1..N) into one labelled contact sheet for the single-image vision call. */
 export async function buildContactSheet(queryJpeg: Buffer, candidates: Buffer[]): Promise<Buffer> {
+  return composeSheet(await fitTile(queryJpeg), await Promise.all(candidates.map(fitTile)));
+}
+
+async function composeSheet(queryJpeg: Buffer, candidates: Buffer[]) {
   const total = 1 + candidates.length;
   const rows = Math.ceil(total / COLS);
   const width = COLS * TILE_W + (COLS + 1) * GAP;
@@ -40,8 +48,7 @@ export async function buildContactSheet(queryJpeg: Buffer, candidates: Buffer[])
   for (const [index, tile] of tiles.entries()) {
     const row = Math.floor(index / COLS), col = index % COLS;
     const left = GAP + col * (TILE_W + GAP), top = GAP + row * (TILE_H + GAP);
-    const fitted = await sharp(tile.buffer, { failOn: "none" }).rotate().resize({ width: TILE_W - 8, height: TILE_H - 8, fit: "contain", background: "#fbf7f1" }).jpeg({ quality: 82 }).toBuffer();
-    composites.push({ input: fitted, left: left + 4, top: top + 4 });
+    composites.push({ input: tile.buffer, left: left + 4, top: top + 4 });
     composites.push({ input: badgeSvg(tile.label, tile.query), left: left + 6, top: top + 6 });
   }
   return sharp({ create: { width, height, channels: 3, background: "#f0e8dd" } }).composite(composites).jpeg({ quality: 82 }).toBuffer();
@@ -52,6 +59,7 @@ async function structuredCall<T>(schema: { parse: (data: unknown) => T }, model:
   for (let attempt = 0; attempt < 2; attempt++) {
     throwIfAborted(signal);
     const raw = await model(system, user, image, signal);
+    throwIfAborted(signal);
     try {
       return schema.parse(raw);
     } catch (error) {
@@ -121,14 +129,19 @@ export async function findSimilarDishes(input: FindSimilarInput): Promise<Vision
   const recall = coarseRecall(menu, observation, Math.min(MAX_CANDIDATES, input.maxCandidates ?? MAX_CANDIDATES));
   const loader = input.imageLoader ?? loadLocalMenuImage;
   const loadedPairs = await Promise.all(recall.candidates.map(async (candidate) => {
-    try { const buffer = await loader(candidate.dish.image_url); return buffer ? { candidate, buffer } : null; } catch { return null; }
+    try {
+      const buffer = await loader(candidate.dish.image_url);
+      // Decode before numbering, so one broken photo cannot invalidate other matches.
+      return buffer ? { candidate, buffer: await fitTile(buffer) } : null;
+    } catch { return null; }
   }));
+  throwIfAborted(signal);
   const loaded = loadedPairs.filter((row): row is { candidate: VisualCandidate; buffer: Buffer } => !!row);
   if (!loaded.length) {
     return { status: "not_found", code: "no_close_match", reason: "这张图能提取出标签，但没有匹配到带有真实参考照片的候选菜品；为避免瞎猜，本次不返回菜品卡片。", observed, candidateCount: recall.candidates.length, rerankedCount: 0, matches: [], stats: emptyStats(started, stage1Ms, Date.now() - recallStarted) };
   }
   let sheet: Buffer;
-  try { sheet = await buildContactSheet(queryJpeg, loaded.map((row) => row.buffer)); }
+  try { sheet = await composeSheet(await fitTile(queryJpeg), loaded.map((row) => row.buffer)); }
   catch { throw new AppError(502, "候选菜品参考图处理失败，请稍后重试。"); }
   const recallMs = Date.now() - recallStarted;
 

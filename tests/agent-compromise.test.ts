@@ -83,10 +83,10 @@ describe("AI-led compromise plans: membership-only judge", () => {
     expect(judgeEvents[1].membershipOnly).toBe(true);
     expect(judgeEvents[1].advisories?.length).toBe(2);
     expect(traces.some((e) => e.type === "status" && e.stage === "done" && e.message.includes("折中方案来源核验通过"))).toBe(true);
-    // The first prompt exposes the full structurally usable pool, including the obviously egg-named dish; AI owns avoidance.
+    // An explicit name conflict is excluded before the model sees the candidate pool.
     const firstPayload = JSON.parse(calls[0]);
     expect(firstPayload.task.requestedConstraints.allergies).toEqual(["鸡蛋"]);
-    expect(firstPayload.task.eligibleSnapshot.total).toBe(3);
+    expect(firstPayload.task.eligibleSnapshot.total).toBe(2);
     expect(firstPayload.task.requestedConstraints.budget).toBe(20);
   });
 

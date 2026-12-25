@@ -6,15 +6,16 @@ import { Check, ChevronDown, MapPin, Plus, ShoppingBag, Sparkles, Store } from "
 import type { AgentPlanResult, AgentResult } from "@/lib/agent/types";
 import { navTargetsForItems } from "@/lib/campus-graph";
 import { toCents, yuan } from "@/lib/commerce-types";
+import { mealCategories } from "@/lib/meal-types";
 import type { MenuItem } from "@/lib/types";
 import { useCart } from "./cart-provider";
 import { userApi } from "./email-login";
 
 function tierInfo(plan: AgentPlanResult) {
-  if (plan.tier === "ready_combo") return { label: "现成套餐 · 最省事", className: "tier-ready", priority: "首选" };
-  if (plan.tier === "same_store") return { label: "同店散件 · 一个窗口", className: "tier-same", priority: "可选" };
-  if (plan.tier === "cross_store") return { label: `跨店散件 · 需跑 ${plan.storeCount} 个窗口`, className: "tier-cross", priority: "备选" };
-  return { label: plan.tier === "single" ? "单品候选" : "AI 现搭", className: "tier-custom", priority: "备选" };
+  if (plan.tier === "ready_combo") return { label: "现成套餐 · 最省事", className: "tier-ready" };
+  if (plan.tier === "same_store") return { label: "同店散件 · 一个窗口", className: "tier-same" };
+  if (plan.tier === "cross_store") return { label: `跨店散件 · 需跑 ${plan.storeCount} 个窗口`, className: "tier-cross" };
+  return { label: plan.tier === "single" ? "单品候选" : "AI 现搭", className: "tier-custom" };
 }
 
 function PlanCompromise({ plan }: { plan: AgentPlanResult }) {
@@ -36,7 +37,7 @@ function PlanCompromise({ plan }: { plan: AgentPlanResult }) {
   );
 }
 
-export default function AgentPlanCards({ result }: { result: AgentResult }) {
+export default function AgentPlanCards({ result, onDish }: { result: AgentResult; onDish: () => void }) {
   const cart = useCart();
   const plans = result.plans ?? [];
   const [busy, setBusy] = useState("");
@@ -52,7 +53,13 @@ export default function AgentPlanCards({ result }: { result: AgentResult }) {
       const latestMenu = (data.items ?? []) as MenuItem[];
       for (const row of plan.items) {
         const latest = latestMenu.find((item) => item.id === row.card.dishId);
-        if (!latest || toCents(latest.price) === null || toCents(latest.price) !== row.card.priceCents || latest.category !== row.card.category) {
+        if (!latest || toCents(latest.price) === null || toCents(latest.price) !== row.card.priceCents || (latest.category ?? "unknown") !== row.card.category ||
+            latest.name !== row.card.name || latest.canteen !== row.card.canteen || (latest.location ?? null) !== row.card.location ||
+            latest.is_option || (latest.dataset && latest.dataset !== result.mode) ||
+            (latest.meal_kind ?? null) !== row.card.mealKind ||
+            (row.card.categoryVerified && !latest.category_verified) ||
+            (row.card.comboVerified && (!latest.combo_verified || !latest.combo_parts ||
+              mealCategories.some(key => (latest.combo_parts?.[key] ?? 0) !== (row.card.comboParts?.[key] ?? 0))))) {
           throw new Error(`「${row.card.name}」的菜单或价格有变化，整套未加入，请重新规划。`);
         }
       }
@@ -85,7 +92,7 @@ export default function AgentPlanCards({ result }: { result: AgentResult }) {
             <article key={plan.id} className={`agent-plan-card ${info.className} ${plan.satisfaction}`}>
               <header className="agent-plan-head">
                 <div className="agent-plan-title">
-                  <span className="agent-plan-index">方案 {index + 1} · {info.priority}</span>
+                  <span className="agent-plan-index">方案 {index + 1} · {index === 0 ? "首选" : index === 1 ? "可选" : "备选"}</span>
                   <h3>{plan.title}</h3>
                   <div className="agent-plan-badges">
                     <span className={`agent-tier-badge ${info.className}`}>{info.label}</span>
@@ -106,11 +113,11 @@ export default function AgentPlanCards({ result }: { result: AgentResult }) {
               <div className="agent-plan-items">
                 {plan.items.map(({ card, quantity, citedTags, imageUrl }) => (
                   <div className="agent-plan-line" key={card.dishId}>
-                    <Link className="agent-plan-thumb" href={`/dishes/${encodeURIComponent(card.dishId)}?mode=${result.mode}`}>
+                    <Link onNavigate={onDish} className="agent-plan-thumb" href={`/dishes/${encodeURIComponent(card.dishId)}?mode=${result.mode}`}>
                       {imageUrl ? <img src={imageUrl} alt={`${card.name}参考图`} loading="lazy" /> : <Store size={22} />}
                     </Link>
                     <div className="agent-plan-line-main">
-                      <div className="agent-plan-line-title"><Link href={`/dishes/${encodeURIComponent(card.dishId)}?mode=${result.mode}`}>{card.name}</Link><span>×{quantity}</span></div>
+                      <div className="agent-plan-line-title"><Link onNavigate={onDish} href={`/dishes/${encodeURIComponent(card.dishId)}?mode=${result.mode}`}>{card.name}</Link><span>×{quantity}</span></div>
                       <small className="agent-plan-line-meta">{card.categoryLabel}{card.subcategory ? ` / ${card.subcategory}` : ""} · {card.canteen}{card.location ? ` · ${card.location}` : ""}</small>
                       {card.warnings.length > 0 && <small className="agent-plan-line-warn">{card.warnings.join("；")}</small>}
                     </div>

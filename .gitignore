@@ -6,3 +6,7 @@ node_modules/
 coverage/
 .vercel/
 artifacts/
+/backups/
+/_backups/
+*.bundle
+/给同学-开工说明.txt

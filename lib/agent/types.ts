@@ -75,7 +75,7 @@ export const rawAgentActionSchema = z
     note: z.string().max(240).optional(),
     arguments: z.unknown().optional(),
     proposal: z.unknown().optional(),
-    planIds: z.array(z.string().trim().min(1).max(180)).max(6).optional(),
+    planIds: z.array(z.string().trim().min(1).max(180)).max(3).optional(),
   })
   .passthrough();
 

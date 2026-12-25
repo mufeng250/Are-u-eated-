@@ -1,5 +1,5 @@
 import { toCents, yuan } from "../commerce-types";
-import { filterMenu } from "../engine";
+import { dietaryConflict } from "../engine";
 import { categoryLabels, mealCategories, type Composition, type MealCategory } from "../meal-types";
 import { matchesSpicePolicy, spiceLabels } from "../spice";
 import type { DishEvidenceCard, KnowledgeTag } from "../knowledge/tags";
@@ -105,26 +105,22 @@ export function judgeProposal(proposal: AgentProposal, ctx: JudgeContext): Judge
       violations.push({ code: "STORE_MISMATCH", dishId: dish.id, message: `「${dish.name}」不在指定店家。` });
     }
 
-    const scoped: Constraints = { ...c, budget: null, spice: "any", spiceByCategory: undefined, canteen: null, store: null };
-    if (!dish.is_option && filterMenu([dish], scoped).length === 0) {
-      const needsIngredients = c.avoid.length > 0 || c.allergies.length > 0;
-      violations.push({
-        code: needsIngredients && !dish.ingredients_verified ? "INGREDIENTS_UNVERIFIED" : "DIETARY_RESTRICTED",
-        dishId: dish.id,
-        message: needsIngredients && !dish.ingredients_verified
-          ? `用户有忌口或过敏约束，但「${dish.name}」的配料未核实/未标注，不能放行；请换一道已核实配料且不冲突的菜。`
-          : `「${dish.name}」触犯了忌口、过敏或不想吃的排除条件，请换一道。`,
-      });
+    if (dietaryConflict(dish, c)) {
+      violations.push({ code: "DIETARY_RESTRICTED", dishId: dish.id,
+        message: `「${dish.name}」的菜名或已列食材与忌口、过敏或排除条件冲突，请换一道。` });
+    } else if ((c.avoid.length || c.allergies.length) && (!dish.ingredients_verified || !dish.ingredients.length)) {
+      violations.push({ code: "INGREDIENTS_UNVERIFIED", dishId: dish.id,
+        message: `用户有忌口或过敏约束，但「${dish.name}」的配料未核实/未标注，请换一道已核实配料且不冲突的菜。` });
     }
 
-    if (bundle) {
+    if (bundle || dish.meal_kind === "combo") {
       if (dish.meal_kind === "combo") {
         if (!(dish.combo_verified === true && dish.combo_parts)) {
           violations.push({ code: "COMBO_UNVERIFIED", dishId: dish.id, message: `「${dish.name}」是现成套餐但组成未核实，不能作为已核实套餐提交；请改选单品现搭。` });
         } else {
           for (const cat of mealCategories) {
             coverage[cat] += (dish.combo_parts[cat] ?? 0) * item.quantity;
-            if ((dish.combo_parts[cat] ?? 0) > 0) comboBonusCategories.add(cat);
+            if (proposal.items.length === 1 && item.quantity === 1 && (dish.combo_parts[cat] ?? 0) > 0) comboBonusCategories.add(cat);
           }
         }
       } else if (dish.category_verified === true && dish.category && mealCategories.includes(dish.category as MealCategory)) {
@@ -236,28 +232,19 @@ export function judgeProposal(proposal: AgentProposal, ctx: JudgeContext): Judge
 }
 
 /**
- * Fallback ("compromise") verdict: AI owns soft/hard trade-offs when data is
- * incomplete or the requested bundle is infeasible; the program only verifies
- * that every proposed dish is a real, standalone item in the current menu.
- *
- * It still runs the strict analysis to expose actionable deviations, but those
- * are returned as non-blocking `advisories` for disclosure in the UI.
+ * A compromise may disclose budget, coverage, taste and missing ingredient
+ * evidence. Known conflicts and invalid menu entries remain blocking.
  */
 export function judgeMembershipProposal(proposal: AgentProposal, ctx: JudgeContext): JudgeVerdict {
   const strict = judgeProposal(proposal, ctx);
-  const fatalCodes = new Set(["UNKNOWN_DISH", "DUPLICATE_DISH", "OPTION_NOT_ALLOWED"]);
-  const disclosureCodes = new Set(["OVER_BUDGET", "BUNDLE_MISMATCH", "SPICE_MISMATCH", "INGREDIENTS_UNVERIFIED", "DIETARY_RESTRICTED", "CANTEEN_MISMATCH", "STORE_MISMATCH", "CATEGORY_UNVERIFIED", "COMBO_UNVERIFIED", "ANCHOR_STORE_MISSING", "PRICE_UNKNOWN"]);
-  const violations = strict.violations.filter((v) => fatalCodes.has(v.code));
-  // Keep substantive trade-offs for disclosure; citation/format issues are not user-facing compromises.
+  const disclosureCodes = new Set(["OVER_BUDGET", "BUNDLE_MISMATCH", "SPICE_MISMATCH", "INGREDIENTS_UNVERIFIED"]);
+  const violations = strict.violations.filter(v => !disclosureCodes.has(v.code) && v.code !== "REASON_MISSING");
   const advisories = strict.violations
-    .filter((v) => !fatalCodes.has(v.code) && disclosureCodes.has(v.code))
+    .filter(v => disclosureCodes.has(v.code))
     .map((v) => {
       if (v.code === "INGREDIENTS_UNVERIFIED") {
         const name = v.message.match(/「([^」]+)」/)?.[1] ?? "该菜品";
         return { ...v, message: `「${name}」配料未核实：AI 已按菜名/可见材料保守判断，但无法保证不含过敏原或交叉接触，过敏或严格忌口请向窗口确认。` };
-      }
-      if (v.code === "DIETARY_RESTRICTED") {
-        return { ...v, message: `注意：${v.message.replace(/请换一道。?$/, "")}；如已核实配料确有冲突，应避免选择或向窗口确认。` };
       }
       if (v.code === "OVER_BUDGET" && v.details && typeof v.details.overCents === "number" && typeof v.details.totalCents === "number" && typeof v.details.budgetCents === "number") {
         return { ...v, message: `超出预算：方案合计 ¥${yuan(v.details.totalCents)}，预算 ¥${yuan(v.details.budgetCents)}，需增加约 ¥${yuan(v.details.overCents)}（预算建议至少约 ¥${yuan(v.details.totalCents)}）。` };
@@ -269,7 +256,7 @@ export function judgeMembershipProposal(proposal: AgentProposal, ctx: JudgeConte
     pass: violations.length === 0,
     violations,
     advisories,
-    checks: [{ id: "menu", label: "菜品均来自当前菜单（折中方案只核菜单来源）", pass: violations.length === 0 }],
+    checks: [{ id: "menu", label: "已核对菜单、价格、窗口和已知食材冲突", pass: violations.length === 0 }],
   };
 }
 

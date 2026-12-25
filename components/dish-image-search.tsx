@@ -69,7 +69,7 @@ export default function DishImageSearch({ mode, disabled = false, onBusyChange }
   useEffect(() => {
     abortRef.current?.abort();
     setBusy(false); setFile(null); setResult(null); setError("");
-  }, [mode]);
+  }, [mode, user?.id]);
 
   function clearAll() {
     abortRef.current?.abort();
@@ -99,20 +99,23 @@ export default function DishImageSearch({ mode, disabled = false, onBusyChange }
       form.append("mode", mode);
       form.append("image", file, file.name || "dish-image");
       const response = await fetch("/api/vision/find-dish", { method: "POST", body: form, signal: controller.signal });
+      if (controller.signal.aborted) return;
       if (response.status === 401) openLogin();
       if (response.status === 428) openApi();
       const body = await response.json().catch(() => ({}));
+      if (controller.signal.aborted) return;
       if (!response.ok) {
         const base = typeof body.error === "string" ? body.error : "识图找菜没有完成，请重试。";
         throw new Error(response.status === 502 ? `${base} 如果持续失败，请确认“我的 API”里配置的是支持图片输入的视觉模型。` : base);
       }
       setResult(body as VisionSearchResponse);
     } catch (cause) {
-      if (controller.signal.aborted) setError("已停止本次识图。");
-      else setError(cause instanceof Error ? cause.message : "识图找菜没有完成，请重试。");
+      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "识图找菜没有完成，请重试。");
     } finally {
-      if (abortRef.current === controller) abortRef.current = null;
-      setBusy(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setBusy(false);
+      }
     }
   }
 
@@ -162,7 +165,7 @@ export default function DishImageSearch({ mode, disabled = false, onBusyChange }
               {busy ? <LoaderCircle size={15} className="spin" /> : <Search size={15} />}
               {busy ? "正在看图找相近菜品…" : !user ? "登录后开始识图" : !configured ? "配置视觉 API 后开始" : "开始识图找菜"}
             </button>
-            {busy && <button type="button" className="text-button vision-stop" onClick={() => abortRef.current?.abort()}>停止</button>}
+            {busy && <button type="button" className="text-button vision-stop" onClick={() => { abortRef.current?.abort(); setBusy(false); setError("已停止本次识图。"); }}>停止</button>}
             <small><Sparkles size={11} /> 图片会发送给你配置的个人模型 API；请避免包含人脸、付款码等无关信息。</small>
           </div>
         </div>
