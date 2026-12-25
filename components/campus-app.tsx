@@ -25,6 +25,7 @@ import {
   Plus,
 } from "lucide-react";
 import MealComposer from "./meal-composer";
+import { useVoiceInput, VoiceButton, VoiceStatus } from "./voice-input";
 import RecommendProgress from "./recommend-progress";
 import BundleResults from "./bundle-results";
 import { defaultComposition,compositionSchema,type Composition,type RecommendProgress as ProgressData } from "@/lib/meal-types";
@@ -109,6 +110,7 @@ export default function CampusApp() {
   const visibleHistory=history.filter(entry=>!entry.owner||entry.owner===owner);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const voice = useVoiceInput(message, setMessage, `${mode}:${tab}:${owner}`, busy);
   useEffect(()=>{setAiBusy(busy);return()=>setAiBusy(false);},[busy,setAiBusy]);
   const [error, setError] = useState("");
   const [lastRequest, setLastRequest] = useState<{
@@ -340,6 +342,7 @@ export default function CampusApp() {
   }, [mode]);
   const changeMode = () => {
     if (busy) return;
+    voice.cancel();
     setMode(mode === "live" ? "demo" : "live");
     setResult(null);setProgress(null);setRequestFailed(false);setCancelled(false);
     setSeenBundleIds([]);setSeenIds([]); setSeenBundleIds([]);
@@ -361,6 +364,7 @@ export default function CampusApp() {
   };
   const newMeal = () => {
     if (busy) return;
+    voice.cancel();
     navigate("today");
     setResult(null);
     setSeenIds([]);
@@ -375,7 +379,7 @@ export default function CampusApp() {
     requestSerial.current++;controllerRef.current?.abort();requestLock.current=false;setBusy(false);setCancelled(true);setRequestFailed(false);setProgress(previous=>previous||{stage:"understanding",label:"本次推荐已取消",engine:"rules"});
   }
   async function recommend(text = message, refresh = false, requestedComposition=composition, requestedType=recommendationType) {
-    if (requestLock.current) return;
+    if (requestLock.current || voice.active) return;
     if(!viewerReady||!aiReady){setError("正在读取账号和API配置，请稍后重试。");return;}
     if(!viewer||!personalAiConfigured){setMessage(text);setLastRequest({text,refresh,composition:requestedComposition,recommendationType:requestedType});if(!viewer)openLogin();else openApi();return;}
     requestLock.current=true;const serial=++requestSerial.current;
@@ -685,7 +689,8 @@ export default function CampusApp() {
                   <textarea
                     id="meal-request"
                     ref={inputRef}
-                    value={message}
+                    value={voice.value}
+                    readOnly={voice.active}
                     disabled={busy}
                     maxLength={1000}
                     rows={3}
@@ -711,10 +716,12 @@ export default function CampusApp() {
                           ? "从网络历史示例菜单中选择"
                           : "从你的口味，找到这一餐的答案"}
                     </span>
-                    <button
+                    <div className="composer-actions">
+                      <VoiceButton voice={voice} disabled={busy} />
+                      <button
                       className="submit-button"
                       type="submit"
-                      disabled={busy||!viewerReady||!aiReady}
+                      disabled={busy||voice.active||!viewerReady||!aiReady}
                     >
                       {busy ? (
                         <LoaderCircle size={17} className="spin" />
@@ -724,8 +731,10 @@ export default function CampusApp() {
                           <ArrowUp size={17} />
                         </>
                       )}
-                    </button>
+                      </button>
+                    </div>
                   </div>
+                  <VoiceStatus voice={voice} />
                 </form>
                 <MealComposer type={recommendationType} composition={composition} disabled={busy} fulfillment={fulfillment}
                   onType={type=>{setRecommendationType(type);setSeenBundleIds([]);setSeenIds([]);}}

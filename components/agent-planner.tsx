@@ -13,6 +13,7 @@ import PersonalizedPicks from "./personalized-picks";
 import FilterDropdown from "./filter-dropdown";
 import { useCart } from "./cart-provider";
 import { useViewer } from "./user-provider";
+import { useVoiceInput, VoiceButton, VoiceStatus } from "./voice-input";
 import {
   categoryLabels,
   compositionLabel,
@@ -157,6 +158,7 @@ export default function AgentPlanner() {
   const [rulesNotice, setRulesNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [visionBusy, setVisionBusy] = useState(false);
+  const voice = useVoiceInput(message, setMessage, `${mode}:${user?.id ?? "guest"}`, busy || visionBusy);
   const [error, setError] = useState("");
   const [trace, setTrace] = useState<AgentTraceEvent[]>([]);
   const [result, setResult] = useState<AgentResult | null>(null);
@@ -267,6 +269,7 @@ export default function AgentPlanner() {
   }
 
   function resetAll() {
+    voice.cancel();
     abortRef.current?.abort();
     setBusy(false); setError(""); setTrace([]); setResult(null); setTraceOpen(false);
     setMessage(""); setConstraints({ ...defaultConstraints });
@@ -289,6 +292,7 @@ export default function AgentPlanner() {
 
   function changeMode(next: "live" | "demo") {
     if (anyBusy || next === mode) return;
+    voice.cancel();
     setMode(next);
     setError(""); setTrace([]); setResult(null); setTraceOpen(false);
     setConstraints({ ...defaultConstraints }); setAvoidText(""); setAllergyText("");
@@ -306,7 +310,7 @@ export default function AgentPlanner() {
   }
 
   async function run(override?: string) {
-    if (anyBusy) return;
+    if (anyBusy || voice.active) return;
     const text = (override ?? message).trim();
     if (!text) { setError("先说说这一餐想怎么吃，例如「20元以内，不辣，想吃饭配一杯喝的」。"); return; }
     if (!viewerReady || !aiReady) { setError("正在读取账号和 API 配置，请稍等一秒再试。"); return; }
@@ -433,7 +437,8 @@ export default function AgentPlanner() {
                   ref={inputRef}
                   rows={3}
                   maxLength={1000}
-                  value={message}
+                  value={voice.value}
+                  readOnly={voice.active}
                   onChange={(event) => setMessage(event.target.value)}
                   onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void run(); } }}
                   disabled={busy}
@@ -444,13 +449,17 @@ export default function AgentPlanner() {
                     <Sparkles size={15} />
                     {busy ? "AI 正在查证、核价与权衡取舍…" : recommendationType === "bundle" ? "告诉我预算和想吃的，其余交给 AI 自己查、自己配" : "告诉我今天想吃什么，AI 自己查证据来推荐"}
                   </span>
-                  <button type="submit" className="submit-button agent-home-submit" disabled={anyBusy || !message.trim() || !viewerReady || !aiReady}>
+                  <div className="composer-actions">
+                    <VoiceButton voice={voice} disabled={anyBusy} />
+                    <button type="submit" className="submit-button agent-home-submit" disabled={anyBusy || voice.active || !message.trim() || !viewerReady || !aiReady}>
                     {busy ? <><LoaderCircle size={17} className="spin" /><span>规划中…</span></> : <><span>{!user ? "登录后帮我决定" : !configured ? "配置 API 后帮我决定" : "帮我决定"}</span><ArrowUp size={17} /></>}
-                  </button>
+                    </button>
+                  </div>
                 </div>
+                <VoiceStatus voice={voice} />
               </form>
 
-              <DishImageSearch mode={mode} disabled={busy} onBusyChange={handleVisionBusy} />
+              <DishImageSearch mode={mode} disabled={busy || voice.active} onBusyChange={handleVisionBusy} />
 
               <div className="agent-home-tools">
                 <div className="agent-type-switch" role="group" aria-label="推荐形式">
@@ -543,7 +552,7 @@ export default function AgentPlanner() {
 
               <div className="agent-examples" aria-label="示例需求">
                 {EXAMPLES[recommendationType].map((example) => (
-                  <button type="button" key={example} onClick={() => { setMessage(example); setError(""); }} disabled={busy}>{example}</button>
+                  <button type="button" key={example} onClick={() => { voice.cancel(); setMessage(example); setError(""); }} disabled={busy}>{example}</button>
                 ))}
               </div>
 
