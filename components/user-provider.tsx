@@ -16,7 +16,8 @@ import type { Composition } from "@/lib/meal-types";
 import type { Constraints } from "@/lib/types";
 
 type AgentView = {
-  owner: string; result: AgentResult; composition: Composition; constraints: Constraints;
+  owner: string | undefined; mode: "live" | "demo"; fulfillment: "pickup" | "delivery";
+  result: AgentResult | null; composition: Composition; constraints: Constraints;
   message: string; avoidText: string; allergyText: string; scroll: number;
   recommendationType: "single" | "bundle";
 };

@@ -99,6 +99,6 @@ export default function FilterDropdown({ label, value, options, onChange, icon, 
           <span>{option.label}</span>{value === option.value && <Check size={15} strokeWidth={2}/>}
         </div>)}
       </div>
-    </div>, document.body)}
+    </div>, trigger.current?.closest("dialog") ?? document.body)}
   </>;
 }

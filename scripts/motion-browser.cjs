@@ -15,6 +15,8 @@ async function check(browser, width) {
   page.on("pageerror", error => { errors.push(error.message); console.error(error.message); });
   page.setDefaultTimeout(6000);
   let signedIn = false;
+  let personalQuery;
+  let submitted;
   let paid = false;
   let sessionGate = Promise.resolve();
   await page.route("**/*", async route => {
@@ -27,6 +29,15 @@ async function check(browser, width) {
       await sessionGate;
       return route.fulfill({ json: { user: signedIn ? { id: "fixture", email:"test@example.invalid" } : null } });
     }
+    if (path === "/api/menu") return route.fulfill({ json: { canteens:["第一食堂", "第二食堂"] } });
+    if (path === "/api/personalized") {
+      personalQuery = route.request().postDataJSON();
+      const items = [["香菇滑鸡饭", "rice"], ["三鲜水饺", "dumplings"], ["番茄乌冬面", "noodles"]].map(([name, file], i) =>
+        ({ ...dish, id: "sample-" + i, name, image_url: "/demo-food/" + file + ".jpg", canteen: "第一食堂", location: "二楼 · " + name + "窗口" }));
+      return route.fulfill({ json: { items: personalQuery.constraints.budget === 10 ? [] : items,
+        personalization: { reason: "本地测试", active: false } } });
+    }
+    if (path === "/api/agent/recommend") submitted = route.request().postDataJSON();
     if (path === "/api/agent/recommend" || path === "/api/vision/find-dish") {
       await delay(1800);
       return route.fulfill({ status: 503, json: { error: "测试失败" } });
@@ -93,12 +104,93 @@ async function check(browser, width) {
   await input.click();
   assert.notEqual(await chips.first().textContent(),example);
   await at(".agent-type-switch button").last().click();
-  await at(".agent-composition").waitFor();
+  const filters = at(".filters-toggle");
+  const panel = at("dialog.meal-filters");
+  const pick = async (label, value) => {
+    await panel.getByRole("combobox", {name: label}).click();
+    await panel.getByRole("option", {name:value, exact:true}).click();
+  };
+  const finish = async (action = "完成") => {
+    await panel.getByRole("button",{name:action, exact:true}).click();
+    await panel.waitFor({state:"hidden"});
+    assert.ok(await filters.evaluate(el => el === document.activeElement));
+  };
+  await at(".personal-card").first().waitFor();
+  assert.equal(await at(".agent-composition").count(), 0);
+  assert.equal(await at(".personal-grid").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length), phone ? 2 : 3);
+  await delay(450);
+  if (process.env.MOTION_SHOTS) await page.screenshot({path:".next/home-rest-" + width + ".png"});
+  await filters.click();
+  await panel.getByRole("combobox", {name:"每餐预算"}).click();
+  await page.keyboard.press("Escape");
+  await panel.waitFor();
+  await pick("每餐预算", "20元以内");
+  await pick("口味", "不辣");
+  await panel.getByText("外卖", {exact:true}).click();
+  await panel.getByLabel("忌口").fill("香菜");
+  await panel.getByLabel("过敏食材").fill("花生");
+  await panel.getByLabel("增加主食").click();
+  assert.equal(personalQuery.constraints.budget,null);
+  await noOverflow();
+  await delay(300);
+  assert.ok((await panel.getByRole("combobox", {name:"口味"}).boundingBox()).height >= 40);
+  if (process.env.MOTION_SHOTS) await page.screenshot({path:".next/home-filters-" + width + ".png"});
+  await finish();
+  await at(".personal-card").first().waitFor();
+  assert.ok(Math.abs((await filters.boundingBox()).y - (await at(".rules-toggle").boundingBox()).y)<4);
+  assert.equal(await at(".filters-toggle b").innerText(),"6");
+  assert.deepEqual(personalQuery.constraints.allergies,["花生"]);
+  assert.equal(personalQuery.constraints.budget,20);
+  assert.equal(personalQuery.constraints.spice,"none");
+  await filters.click();
+  await panel.getByText("重置",{exact:true}).click();
+  await finish("取消");
+  assert.equal(await at(".filters-toggle b").innerText(),"6");
+  await at(".agent-type-switch button").first().click();
+  assert.equal(await at(".filters-toggle b").innerText(),"5");
+  await filters.click();
+  assert.equal(await at(".agent-composition").count(),0);
+  await page.keyboard.press("Escape");
+  await panel.waitFor({state:"hidden"});
+  await at(".agent-type-switch button").last().click();
+  await at(".personal-cover").first().click();
+  await page.getByText("返回推荐",{exact:true}).click();
+  await at(".filters-toggle b").waitFor();
+  assert.equal(await at(".filters-toggle b").innerText(),"6");
+  await filters.click();
+  assert.equal(await panel.getByLabel("忌口").inputValue(),"香菜");
+  assert.equal(await at(".agent-counter b").first().innerText(),"2");
+  await pick("每餐预算", "10元以内");
+  await finish();
+  await page.getByText("当前菜单没有符合条件",{exact:false}).waitFor();
+  await filters.click();
+  await panel.getByText("重置",{exact:true}).click();
+  await finish();
+  assert.equal(await at(".filters-toggle b").count(),0);
+  await at(".personal-card").first().waitFor();
+  assert.deepEqual(personalQuery.constraints.allergies,[]);
+  console.log(width, "filters, return from dish, empty picks and reset OK");
+  const photo = await at(".composer-actions .photo-toggle").boundingBox();
+  const mic = await at(".composer-actions .voice-button").boundingBox();
+  const types = await at(".agent-type-switch").boundingBox();
+  const rules = await at(".agent-home-tools .rules-toggle").boundingBox();
+  assert.ok(photo.x < mic.x && Math.abs(photo.y - mic.y) < 2);
+  assert.ok(rules.x >= types.x + types.width && Math.abs(rules.y - types.y) < 4);
+  assert.equal(await at(".rules-toggle").getAttribute("aria-expanded"),"false");
+  await at(".rules-toggle").click();
+  await at(".agent-rules-text").fill("喜欢热汤");
+  await at(".rules-toggle").click();
+  await at(".agent-rules-text").waitFor({state:"hidden"});
+  await at(".rules-toggle").click();
+  assert.equal(await at(".agent-rules-text").inputValue(),"喜欢热汤");
+  await at(".rules-toggle").click();
   assert.equal(await at(".photo-toggle").getAttribute("aria-expanded"),"false");
   await at(".photo-toggle").click();
   await at(".vision-file").setInputFiles({ name:"test.png", mimeType:"image/png", buffer:png });
   await at(".vision-preview-card").waitFor();
-  await at(".photo-toggle").click();
+  await at(".photo-close").click();
+  await at(".vision-search").waitFor({state:"hidden"});
+  assert.equal(await at(".photo-toggle").getAttribute("data-selected"),"true");
   await at(".photo-toggle").click();
   await at(".vision-preview-card").waitFor();
   await noOverflow();
@@ -107,12 +199,21 @@ async function check(browser, width) {
   await home();
   await input.click();
   await input.fill("20元以内");
+  await filters.click();
+  await panel.getByLabel("增加主食").click();
+  await panel.getByText("外卖", {exact:true}).click();
+  await pick("食堂","第一食堂");
+  await finish();
   assert.equal(await input.inputValue(),"20元以内");
   await at(".agent-home-submit").click();
   await at(".workflow-heading .bowl-loader").waitFor();
+  for (let i = 0; !submitted && i < 30; i++) await delay(30);
+  assert.equal(submitted.composition.main,2);
+  assert.equal(submitted.fulfillment,"delivery");
+  assert.equal(submitted.constraints.canteen,"第一食堂");
   await at(".agent-reset").click();
   await at(".workflow-heading .bowl-loader").waitFor({state:"hidden"});
-  await at(".vision-search").evaluate((el, bytes) => {
+  await at(".agent-home-composer").evaluate((el, bytes) => {
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(new File([new Uint8Array(bytes)], "drag.png", {type:"image/png"}));
     el.dispatchEvent(new DragEvent("drop",{bubbles:true,dataTransfer}));

@@ -1,28 +1,21 @@
 "use client";
 import { MealHeading, BowlLoader, mealScrollBehavior } from "./meal-motion";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUp, Check, ChevronDown, Leaf, LoaderCircle, MapPin, Minus, Plus, RotateCcw, Search, ShieldCheck, ShoppingBag, Sparkles, Wallet, X } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, LoaderCircle, MapPin, RotateCcw, Search, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import "./agent-planner.css";
 import AppSidebar, { SidebarToggle, useSidebar } from "./app-sidebar";
 import AgentWorkflow from "./agent-workflow";
 import AgentPlanCards from "./agent-plan-cards";
 import DishImageSearch from "./dish-image-search";
 import PersonalizedPicks from "./personalized-picks";
-import FilterDropdown from "./filter-dropdown";
+import MealFilterPanel, { filterCount, type MealFilters } from "./meal-filters";
 import { useCart } from "./cart-provider";
 import { useViewer } from "./user-provider";
 import { useVoiceInput, VoiceButton, VoiceStatus } from "./voice-input";
-import {
-  categoryLabels,
-  compositionLabel,
-  defaultComposition,
-  mealCategories,
-  type Composition,
-  type MealCategory,
-} from "@/lib/meal-types";
+import { defaultComposition, type Composition } from "@/lib/meal-types";
 import type { AgentResult, AgentTraceEvent, JudgeCheck, JudgeViolation } from "@/lib/agent/types";
 import { navTargetsForItems } from "@/lib/campus-graph";
 import { defaultConstraints, type Constraints } from "@/lib/types";
@@ -150,10 +143,12 @@ export default function AgentPlanner() {
   const [composition, setComposition] = useState<Composition>({ ...defaultComposition });
   const [constraints, setConstraints] = useState<Constraints>({ ...defaultConstraints });
   const [canteens, setCanteens] = useState<string[]>([]);
+  const filterTrigger = useRef<HTMLButtonElement>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [avoidText, setAvoidText] = useState("");
   const [allergyText, setAllergyText] = useState("");
   const [message, setMessage] = useState("");
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [rules, setRules] = useState("");
   const [rulesSaved, setRulesSaved] = useState("");
   const [rulesNotice, setRulesNotice] = useState("");
@@ -165,13 +160,13 @@ export default function AgentPlanner() {
   const [result, setResult] = useState<AgentResult | null>(null);
   const [traceOpen, setTraceOpen] = useState(false);
   // Deliberately page-memory only: never persist to localStorage/sessionStorage.
-  // Once real work starts, keep the workflow visible until this page is exited/reloaded.
   const [hasWorkedOnThisPage, setHasWorkedOnThisPage] = useState(false);
   const [scrollToWorkflowRequest, setScrollToWorkflowRequest] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
   const [examplesOpen, setExamplesOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const workflowAnchorRef = useRef<HTMLDivElement | null>(null);
+  const rulesStatus = rulesNotice ? "已保存" : rules.trim() !== rulesSaved ? "未保存" : rulesSaved ? "已载入" : "未填写";
   const rulesKey = user ? `campus-bites:agent-rules:v1:${user.id}` : "";
 
   useEffect(() => {
@@ -184,24 +179,26 @@ export default function AgentPlanner() {
     if (previousOwner.current && previousOwner.current !== user?.id) {
       abortRef.current?.abort();
       setBusy(false); setMessage(""); setResult(null); setTrace([]); setError("");
+      setFiltersOpen(false); setHasWorkedOnThisPage(false);
+      setComposition(defaultComposition); setFulfillment("pickup");
       setConstraints({ ...defaultConstraints }); setAvoidText(""); setAllergyText("");
     }
     previousOwner.current = user?.id;
     const view = agentReturn.current;
     agentReturn.current = null;
     if (!view || view.owner !== user?.id || new URLSearchParams(window.location.search).has("new")) return;
-    setMode(view.result.mode); setFulfillment(view.result.fulfillment);
+    setMode(view.mode); setFulfillment(view.fulfillment);
     setComposition(view.composition); setRecommendationType(view.recommendationType);
     setConstraints(view.constraints); setMessage(view.message);
     setAvoidText(view.avoidText); setAllergyText(view.allergyText);
-    setResult(view.result); setTrace(view.result.trace); setHasWorkedOnThisPage(true);
+    setResult(view.result); setTrace(view.result?.trace ?? []); setHasWorkedOnThisPage(!!view.result);
     const frame = requestAnimationFrame(() => window.scrollTo(0, view.scroll));
     return () => cancelAnimationFrame(frame);
   }, [user?.id, agentReturn]);
 
   function rememberResult() {
-    if (result && user) agentReturn.current = {
-      owner: user.id, result, composition, recommendationType, constraints,
+    agentReturn.current = {
+      owner: user?.id, mode, fulfillment, result, composition, recommendationType, constraints,
       message, avoidText, allergyText, scroll: window.scrollY,
     };
   }
@@ -236,21 +233,11 @@ export default function AgentPlanner() {
   const configured = !!user && aiSettings?.configured === true;
   const anyBusy = busy || visionBusy;
   const modeLabel = mode === "live" ? "校园真实菜单" : "网络历史示例";
-  const compositionTotal = useMemo(() => Object.values(composition).reduce((a, b) => a + b, 0), [composition]);
   const partial = result?.satisfaction === "partial";
   const budgetOverCents = result && partial && result.totalCents !== null && result.budgetCents !== null ? result.totalCents - result.budgetCents : 0;
-  const activeCount = constraints.avoid.length + constraints.allergies.length + constraints.exclude.length;
+  const filters = { constraints, fulfillment, composition, avoidText, allergyText };
+  const activeCount = filterCount(filters, recommendationType === "bundle");
   const routeTargets = result && result.fulfillment === "pickup" ? navTargetsForItems(result.items.map((item) => item.card)) : [];
-
-  function changeCount(key: MealCategory, delta: number) {
-    if (busy) return;
-    setError(""); setTrace([]); setResult(null);
-    setComposition((old) => {
-      const next = { ...old, [key]: Math.max(0, Math.min(6, old[key] + delta)) };
-      const total = Object.values(next).reduce((a, b) => a + b, 0);
-      return total < 1 || total > 6 ? old : next;
-    });
-  }
 
   function saveRules() {
     if (!rulesKey) { openLogin(); return; }
@@ -270,28 +257,28 @@ export default function AgentPlanner() {
     abortRef.current?.abort();
     setBusy(false); setError(""); setTrace([]); setResult(null); setTraceOpen(false);
     setHasWorkedOnThisPage(false);
+    setFulfillment("pickup"); setComposition(defaultComposition);
     setMessage(""); setConstraints({ ...defaultConstraints });
     setAvoidText(""); setAllergyText(""); setFiltersOpen(false);
     window.requestAnimationFrame(() => inputRef.current?.focus());
   }
 
-  function editConstraints(patch: Partial<Constraints>) {
-    if (busy) return;
-    setConstraints((old) => ({ ...old, ...patch }));
-    setError(""); setTrace([]); setResult(null);
-  }
-
-  function resetFilters() {
-    if (busy) return;
-    setConstraints({ ...defaultConstraints });
-    setAvoidText(""); setAllergyText(""); setFiltersOpen(false);
+  function applyFilters(next: MealFilters) {
+    setFiltersOpen(false);
+    if (JSON.stringify(next) === JSON.stringify(filters)) return;
+    setConstraints(next.constraints);
+    setFulfillment(next.fulfillment);
+    setComposition(next.composition);
+    setAvoidText(next.avoidText);
+    setAllergyText(next.allergyText);
+    setHasWorkedOnThisPage(false);
     setError(""); setTrace([]); setResult(null);
   }
 
   function changeMode(next: "live" | "demo") {
     if (anyBusy || next === mode) return;
     voice.cancel();
-    setMode(next);
+    setMode(next); setHasWorkedOnThisPage(false);
     setError(""); setTrace([]); setResult(null); setTraceOpen(false);
     setConstraints({ ...defaultConstraints }); setAvoidText(""); setAllergyText("");
     setFiltersOpen(false); setMessage("");
@@ -420,216 +407,139 @@ export default function AgentPlanner() {
                   <span><strong>网络历史示例</strong> · 历史价格仅供演示，实际售价以窗口为准。</span>
                 </div>
               )}
-              <form
-                className={`composer agent-home-composer ${busy ? "composer-busy" : ""}`}
-                onSubmit={(event) => { event.preventDefault(); void run(); }}
-                aria-busy={busy}
-              >
-                <label className="sr-only" htmlFor="agent-message">描述这一餐想怎么吃</label>
-                <div className="prompt-field"
-                  onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) setExamplesOpen(false);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape" && examplesOpen) {
-                      event.stopPropagation();
-                      inputRef.current?.focus({ preventScroll: true });
-                      setExamplesOpen(false);
-                    }
-                  }}
-                >
-                  <textarea
-                    id="agent-message"
-                    onFocus={() => setExamplesOpen(true)}
-                    onClick={() => setExamplesOpen(true)}
-                    ref={inputRef}
-                    rows={3}
-                    maxLength={1000}
-                    value={voice.value}
-                    readOnly={voice.active}
-                    onChange={(event) => { setExamplesOpen(false); setMessage(event.target.value); }}
-                    onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void run(); } }}
-                    disabled={busy}
-                    placeholder={recommendationType === "bundle" ? "比如，20 元内，米饭配饮料，不辣" : "比如，15 元左右，想吃点热的"}
-                  />
-                  {examplesOpen && !anyBusy && !voice.active && (
-                    <div className="agent-examples" role="group" aria-label="示例需求">
-                      {EXAMPLES[recommendationType].map((example) => (
-                        <button type="button" key={example}
-                          onMouseDown={(event) => event.preventDefault()}
-                          onClick={() => {
-                            setMessage(example);
-                            setError("");
-                            inputRef.current?.focus({ preventScroll: true });
-                            setExamplesOpen(false);
-                          }}>{example}</button>
-                      ))}
+              <DishImageSearch mode={mode} disabled={busy || voice.active} onBusyChange={setVisionBusy}>
+                {(photoButton) => (
+                  <form
+                    className={`composer agent-home-composer ${busy ? "composer-busy" : ""}`}
+                    onSubmit={(event) => { event.preventDefault(); void run(); }}
+                    aria-busy={busy}
+                  >
+                    <label className="sr-only" htmlFor="agent-message">描述这一餐想怎么吃</label>
+                    <div className="prompt-field"
+                      onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) setExamplesOpen(false);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape" && examplesOpen) {
+                          event.stopPropagation();
+                          inputRef.current?.focus({ preventScroll: true });
+                          setExamplesOpen(false);
+                        }
+                      }}
+                    >
+                      <textarea
+                        id="agent-message"
+                        onFocus={() => setExamplesOpen(true)}
+                        onClick={() => setExamplesOpen(true)}
+                        ref={inputRef}
+                        rows={3}
+                        maxLength={1000}
+                        value={voice.value}
+                        readOnly={voice.active}
+                        onChange={(event) => { setExamplesOpen(false); setMessage(event.target.value); }}
+                        onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void run(); } }}
+                        disabled={busy}
+                        placeholder={recommendationType === "bundle" ? "比如，20 元内，米饭配饮料，不辣" : "比如，15 元左右，想吃点热的"}
+                      />
+                      {examplesOpen && !anyBusy && !voice.active && (
+                        <div className="agent-examples" role="group" aria-label="示例需求">
+                          {EXAMPLES[recommendationType].map((example) => (
+                            <button type="button" key={example}
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => {
+                                setMessage(example);
+                                setError("");
+                                inputRef.current?.focus({ preventScroll: true });
+                                setExamplesOpen(false);
+                              }}>{example}</button>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                <div className="composer-bottom">
-                  {!viewerReady || !aiReady ? (
-                    <span className="composer-wait" role="status"><BowlLoader />正在读取账号设置…</span>
-                  ) : (
-                    <span className="composer-hint">
-                      <Sparkles size={15} />
-                      {busy ? "正在查找菜品…" : recommendationType === "bundle" ? "合计不含配送费" : "可填写预算和忌口"}
-                    </span>
-                  )}
-                  <div className="composer-actions">
-                    <VoiceButton voice={voice} disabled={anyBusy} />
-                    <button type="submit" className="submit-button agent-home-submit" disabled={anyBusy || voice.active || !message.trim() || !viewerReady || !aiReady}>
-                    {busy ? <><LoaderCircle size={17} className="spin" /><span>规划中…</span></> : <><span>{!user ? "登录后帮我决定" : !configured ? "配置 API 后帮我决定" : "帮我决定"}</span><ArrowUp size={17} /></>}
-                    </button>
-                  </div>
-                </div>
-                <VoiceStatus voice={voice} />
-              </form>
+                    <div className="composer-bottom">
+                      {!viewerReady || !aiReady ? (
+                        <span className="composer-wait" role="status"><BowlLoader />正在读取账号设置…</span>
+                      ) : (
+                        <span className="composer-hint">
+                          <Sparkles size={15} />
+                          {busy ? "正在查找菜品…" : recommendationType === "bundle" ? "合计不含配送费" : "可填写预算和忌口"}
+                        </span>
+                      )}
+                      <div className="composer-actions">
+                        {photoButton}
+                        <VoiceButton voice={voice} disabled={anyBusy} />
+                        <button type="submit" className="submit-button agent-home-submit" disabled={anyBusy || voice.active || !message.trim() || !viewerReady || !aiReady}>
+                        {busy ? <><LoaderCircle size={17} className="spin" /><span>规划中…</span></> : <><span>{!user ? "登录后帮我决定" : !configured ? "配置 API 后帮我决定" : "帮我决定"}</span><ArrowUp size={17} /></>}
+                        </button>
+                      </div>
+                    </div>
+                    <VoiceStatus voice={voice} />
+                  </form>
+                )}
+              </DishImageSearch>
 
               <div className="agent-home-tools">
                 <div className="agent-type-switch" role="group" aria-label="推荐形式">
-                  <button type="button" aria-pressed={recommendationType === "single"} className={recommendationType === "single" ? "active" : ""} title="1–3 道单品候选，每道单独满足要求" onClick={() => { if (busy || recommendationType === "single") return; setRecommendationType("single"); setError(""); setTrace([]); setResult(null); }} disabled={busy}>
+                  <button type="button" aria-pressed={recommendationType === "single"} className={recommendationType === "single" ? "active" : ""} title="1–3 道单品候选，每道单独满足要求" onClick={() => { if (busy || recommendationType === "single") return; setRecommendationType("single"); setHasWorkedOnThisPage(false); setError(""); setTrace([]); setResult(null); }} disabled={busy}>
                     <b>单品推荐</b><small>1–3 道候选</small>
                   </button>
-                  <button type="button" aria-pressed={recommendationType === "bundle"} className={recommendationType === "bundle" ? "active" : ""} title="按所选组成搭配，条件不足时列出替代方案" onClick={() => { if (busy || recommendationType === "bundle") return; setRecommendationType("bundle"); setError(""); setTrace([]); setResult(null); }} disabled={busy}>
+                  <button type="button" aria-pressed={recommendationType === "bundle"} className={recommendationType === "bundle" ? "active" : ""} title="按所选组成搭配，条件不足时列出替代方案" onClick={() => { if (busy || recommendationType === "bundle") return; setRecommendationType("bundle"); setHasWorkedOnThisPage(false); setError(""); setTrace([]); setResult(null); }} disabled={busy}>
                     <b>套餐推荐</b><small>凑齐组成与预算</small>
                   </button>
                 </div>
+                <button type="button" className="filters-toggle" ref={filterTrigger} disabled={anyBusy}
+                  aria-haspopup="dialog" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>
+                  <SlidersHorizontal size={15} />筛选{activeCount > 0 && <b>{activeCount}</b>}
+                </button>
+                {filtersOpen && (
+                  <MealFilterPanel initial={filters} trigger={filterTrigger} bundle={recommendationType === "bundle"}
+                    canteens={canteens} onClose={() => setFiltersOpen(false)} onApply={applyFilters} />
+                )}
+                <button type="button" className="rules-toggle" aria-label="我的饭规" aria-expanded={rulesOpen} aria-controls="meal-rules"
+                  title={"我的饭规 · " + rulesStatus} onClick={() => setRulesOpen(!rulesOpen)}>
+                  <Sparkles size={15} aria-hidden="true" />我的饭规
+                  <ChevronDown size={13} aria-hidden="true" />
+                </button>
                 {(busy || trace.length > 0 || result) && (
                   <button type="button" className="text-button agent-reset" onClick={busy ? stopRun : resetAll}>{busy ? <><X size={14} />停止</> : <><RotateCcw size={14} />清空重来</>}</button>
                 )}
               </div>
 
-              <fieldset className="filters agent-home-filters" disabled={busy}>
-                <legend className="sr-only">取餐方式与筛选条件</legend>
-                <div className="fulfillment-toggle" role="group" aria-label="取餐方式">
-                  <button type="button" aria-pressed={fulfillment === "pickup"} className={fulfillment === "pickup" ? "on" : ""} onClick={() => { if (fulfillment === "pickup" || busy) return; setFulfillment("pickup"); setError(""); setTrace([]); setResult(null); }}>
-                    <MapPin size={14} /> 自提
-                  </button>
-                  <button type="button" aria-pressed={fulfillment === "delivery"} className={fulfillment === "delivery" ? "on" : ""} onClick={() => { if (fulfillment === "delivery" || busy) return; setFulfillment("delivery"); setError(""); setTrace([]); setResult(null); }}>
-                    <ShoppingBag size={14} /> 外卖
-                  </button>
-                </div>
-                <FilterDropdown
-                  label="每餐预算" icon={<Wallet size={15} />} disabled={busy}
-                  value={constraints.budget === null ? "" : String(constraints.budget)}
-                  onChange={(value) => editConstraints({ budget: value ? Number(value) : null })}
-                  options={[
-                    { value: "", label: "预算不限" },
-                    ...[10, 15, 20, 25, 30, 40, 50, ...(constraints.budget !== null && ![10, 15, 20, 25, 30, 40, 50].includes(constraints.budget) ? [constraints.budget] : [])].sort((a, b) => a - b).map((value) => ({ value: String(value), label: `${value}元以内` })),
-                  ]}
-                />
-                <FilterDropdown
-                  label="口味" icon={<Leaf size={15} />} disabled={busy}
-                  value={constraints.spice}
-                  onChange={(value) => editConstraints({ spice: value as Constraints["spice"], allowUnknownSpice: false })}
-                  options={[
-                    { value: "any", label: "口味不限" },
-                    { value: "none", label: "不辣" },
-                    { value: "mild", label: "微辣" },
-                    { value: "hot", label: "辣味" },
-                  ]}
-                />
-                <button
-                  className={`filter-select ${activeCount ? "selected" : ""}`}
-                  type="button"
-                  aria-expanded={filtersOpen}
-                  onClick={() => setFiltersOpen((open) => !open)}
-                >
-                  <ShieldCheck size={15} />
-                  忌口与过敏
-                  {activeCount > 0 && <span className="filter-count">{activeCount}</span>}
-                  <ChevronDown size={12} />
-                </button>
-                <FilterDropdown
-                  label="食堂" icon={<MapPin size={15} />} disabled={busy}
-                  value={constraints.canteen || ""}
-                  onChange={(value) => editConstraints({ canteen: value || null })}
-                  options={[{ value: "", label: "全部食堂" }, ...canteens.map((name) => ({ value: name, label: name }))]}
-                />
-                <button className="reset-filters" type="button" aria-label="重置筛选条件" title="重置筛选条件" onClick={resetFilters}>
-                  <RotateCcw size={14} /><span>重置筛选</span>
-                </button>
-              </fieldset>
-
-              {filtersOpen && (
-                <div className="diet-panel agent-home-diet">
-                  <label>
-                    不喜欢或不吃的食材
-                    <input value={avoidText} disabled={busy} placeholder="例如：香菜、猪肉" onChange={(event) => { setAvoidText(event.target.value); editConstraints({ avoid: event.target.value.split(/[、，,\s]+/).filter(Boolean).slice(0, 15) }); }} />
-                  </label>
-                  <label>
-                    明确过敏的食材
-                    <input value={allergyText} disabled={busy} placeholder="例如：花生、鸡蛋" onChange={(event) => { setAllergyText(event.target.value); editConstraints({ allergies: event.target.value.split(/[、，,\s]+/).filter(Boolean).slice(0, 15) }); }} />
-                  </label>
-                  <p><ShieldCheck size={13} /> 过敏时 AI 会按菜名、可见材料保守避开可能含过敏原的菜；配料未核实会按折中参考提示风险，取餐前请向窗口确认交叉接触。</p>
-                  {constraints.exclude.length > 0 && (
-                    <button className="text-button" type="button" onClick={() => editConstraints({ exclude: [] })}>清除类别排除：{constraints.exclude.join("、")} <X size={12} /></button>
-                  )}
-                </div>
-              )}
-              {constraints.spice !== "any" && (
-                <div className="spice-help agent-home-spice">
-                  <p>辣度按菜名初标或菜单标注优先筛选；饮品不当作辣味；未知不会被说成不辣。</p>
-                  <label><input type="checkbox" disabled={busy} checked={constraints.allowUnknownSpice === true} onChange={(event) => editConstraints({ allowUnknownSpice: event.target.checked })} />包含辣度待确认餐品（取餐前向窗口询问）</label>
-                </div>
-              )}
-
-              <div className="composition-slide" inert={recommendationType !== "bundle"}>
+              <div className="composition-slide" id="meal-rules" inert={!rulesOpen}>
                 <div>
-                    <div className="agent-composition">
-                      <div className="agent-composition-head"><span>套餐组成</span><small>共 {compositionTotal} 份（可选 1–6 份）</small></div>
-                      <div className="agent-composition-grid">
-                        {mealCategories.map((key) => (
-                          <div key={key} className={`agent-counter ${composition[key] > 0 ? "on" : ""}`}>
-                            <span>{categoryLabels[key]}</span>
-                            <div>
-                              <button type="button" aria-label={`减少${categoryLabels[key]}`} onClick={() => changeCount(key, -1)} disabled={busy || composition[key] <= 0}><Minus size={13} /></button>
-                              <b>{composition[key]}</b>
-                              <button type="button" aria-label={`增加${categoryLabels[key]}`} onClick={() => changeCount(key, 1)} disabled={busy || compositionTotal >= 6}><Plus size={13} /></button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="agent-hint">{compositionLabel(composition)}。仅搭配已确认分类的菜品。</p>
+                  <section className="agent-rules" aria-label="我的饭规">
+                    <p className="agent-hint">口味偏好保存在当前浏览器。推荐时会优先遵守你设置的预算、辣度和过敏限制。</p>
+                    <textarea className="agent-rules-text" rows={5} maxLength={2000} value={rules} onChange={(event) => { setRules(event.target.value); setRulesNotice(""); }} disabled={busy} placeholder={"# 我的饭规\n- 喜欢热乎、有汤的，晚上不太想吃油炸\n- 愿意尝试没去过的窗口，但不想跑太远\n- 连续两天吃面会腻"} />
+                    <div className="agent-rules-actions">
+                      <span className="agent-rules-state" role="status">{rulesStatus}</span>
+                      <button type="button" className="text-button" onClick={() => { setRules("- 喜欢热乎、有汤的东西，晚上不太想吃油炸\n- 愿意尝试没去过的窗口，但别天天吃面\n- 想喝热汤"); setRulesNotice(""); }} disabled={busy}>填入示例</button>
+                      <button type="button" className="primary-button" onClick={saveRules} disabled={busy}>保存饭规</button>
                     </div>
+                  </section>
                 </div>
               </div>
-
-              <DishImageSearch mode={mode} disabled={busy || voice.active} onBusyChange={setVisionBusy} />
-
-              <details className="agent-rules">
-                <summary><span><Sparkles size={14} /> 我的饭规</span><span className="agent-rules-state">{rulesNotice ? "已保存" : rules.trim() && rules.trim() !== rulesSaved ? "未保存" : rulesSaved ? "已载入" : "未填写"}</span></summary>
-                <p className="agent-hint">口味偏好保存在当前浏览器。推荐时会优先遵守你设置的预算、辣度和过敏限制。</p>
-                <textarea className="agent-rules-text" rows={5} maxLength={2000} value={rules} onChange={(event) => { setRules(event.target.value); setRulesNotice(""); }} disabled={busy} placeholder={"# 我的饭规\n- 喜欢热乎、有汤的，晚上不太想吃油炸\n- 愿意尝试没去过的窗口，但不想跑太远\n- 连续两天吃面会腻"} />
-                <div className="agent-rules-actions">
-                  <button type="button" className="text-button" onClick={() => { setRules("- 喜欢热乎、有汤的东西，晚上不太想吃油炸\n- 愿意尝试没去过的窗口，但别天天吃面\n- 想喝热汤"); setRulesNotice(""); }} disabled={busy}>填入示例</button>
-                  <button type="button" className="primary-button" onClick={saveRules} disabled={busy}>保存饭规</button>
-                </div>
-              </details>
 
               {error && <p className="agent-error" role="alert"><X size={15} /> {error}</p>}
-
-              <div className="agent-home-footnote">
-                <span><ShieldCheck size={13} /> {mode === "demo" ? "网络历史示例" : "校园菜单"}</span>
-                <span className="agent-home-account">
-                  {!viewerReady ? "正在读取账号…" : !user ? (
-                    <button type="button" className="agent-link-button" onClick={openLogin}>登录并配置自己的 API →</button>
-                  ) : !aiReady ? "正在读取 API 配置…" : configured ? (
-                    <span className="agent-ready"><Check size={12} /> {user.email || "已登录"} · 个人 API 已配置</span>
-                  ) : (
-                    <button type="button" className="agent-link-button warn" onClick={openApi}>已登录但未配个人 API · 去配置</button>
-                  )}
-                </span>
-              </div>
             </section>
 
             <div ref={workflowAnchorRef} className="agent-workflow-anchor">
               {hasWorkedOnThisPage ? (
                 <AgentWorkflow trace={trace} busy={busy} result={result} error={error} />
               ) : (
-                <PersonalizedPicks mode={mode} constraints={constraints} onLeave={() => undefined} />
+                <PersonalizedPicks mode={mode} constraints={constraints} onLeave={rememberResult} />
               )}
+            </div>
+
+            <div className="agent-home-footnote">
+              <span className="agent-home-account">
+                {!viewerReady ? "正在读取账号…" : !user ? (
+                  <button type="button" className="agent-link-button" onClick={openLogin}>登录并配置自己的 API →</button>
+                ) : !aiReady ? "正在读取 API 配置…" : configured ? (
+                  <span className="agent-ready"><Check size={12} /> 个人 API 已配置</span>
+                ) : (
+                  <button type="button" className="agent-link-button warn" onClick={openApi}>配置个人 API →</button>
+                )}
+              </span>
             </div>
 
             {trace.length > 0 && (

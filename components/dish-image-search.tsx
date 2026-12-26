@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BowlLoader } from "./meal-motion";
 import Link from "next/link";
-import { Check, ImagePlus, ChevronDown, MapPin, RotateCcw, Search, Sparkles, Store, Upload, X } from "lucide-react";
+import { Check, ImagePlus, MapPin, RotateCcw, Search, Sparkles, Store, Upload, X } from "lucide-react";
 import { useViewer } from "./user-provider";
 import type { VisionDishHit, VisionObservedView, VisionSearchResponse } from "@/lib/vision-search/schema";
 
@@ -46,7 +46,12 @@ function ObservedTags({ observed }: { observed: VisionObservedView }) {
   );
 }
 
-export default function DishImageSearch({ mode, disabled = false, onBusyChange }: { mode: "live" | "demo"; disabled?: boolean; onBusyChange?: (busy: boolean) => void }) {
+export default function DishImageSearch({ mode, disabled = false, onBusyChange, children }: {
+  mode: "live" | "demo";
+  disabled?: boolean;
+  onBusyChange?: (busy: boolean) => void;
+  children: (photoButton: ReactNode) => ReactNode;
+}) {
   const { user, ready: viewerReady, aiSettings, aiReady, openLogin, openApi, setAiBusy } = useViewer();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -55,6 +60,7 @@ export default function DishImageSearch({ mode, disabled = false, onBusyChange }
   const [result, setResult] = useState<VisionSearchResponse | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const configured = !!user && aiSettings?.configured === true;
@@ -123,9 +129,22 @@ export default function DishImageSearch({ mode, disabled = false, onBusyChange }
 
   const blocked = disabled || busy;
   const resultTitle = result?.status === "found" ? `找到 ${result.matches.length} 道相近候选` : "本次没有找到足够相近的菜品";
+  const title = busy ? "识别中" : result ? "查看识图结果" : file ? "查看已选图片" : "拍照找菜";
+  const photoButton = (
+    <button ref={toggleRef} type="button" className="photo-toggle" aria-label="拍照找菜"
+      title={title} aria-expanded={expanded} aria-controls="photo-contents"
+      data-selected={!!file} disabled={busy} onClick={() => setExpanded(!expanded)}>
+      <ImagePlus size={19} aria-hidden="true" />
+    </button>
+  );
   return (
-    <section className={`vision-search${mode === "demo" ? " is-demo" : ""}`}
-      aria-label="拍照找菜"
+    <div className="photo-composer"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && expanded && !busy && !event.defaultPrevented && !event.isPropagationStopped()) {
+          setExpanded(false);
+          toggleRef.current?.focus({ preventScroll: true });
+        }
+      }}
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
@@ -144,98 +163,100 @@ export default function DishImageSearch({ mode, disabled = false, onBusyChange }
         acceptFile(event.dataTransfer.files[0]);
       }}
     >
-      <button type="button" className="photo-toggle" aria-expanded={expanded} aria-controls="photo-contents"
-        disabled={busy} onClick={() => setExpanded(!expanded)}>
-        <ImagePlus size={17} />拍照找菜
-        <small>{busy ? "识别中" : mode === "demo" ? "仅校园菜单可用" : result ? "查看结果" : file ? "已选图片" : ""}</small>
-        <ChevronDown size={16} />
-      </button>
-      <div id="photo-contents" className="photo-contents" inert={!expanded}>
+      {children(photoButton)}
+      <section id="photo-contents" className="photo-contents vision-search" aria-label="拍照找菜" inert={!expanded}>
         <div className="photo-body">
-          <div className="vision-head-actions">
-            {(file || result) && <button type="button" className="text-button vision-clear" onClick={clearAll} disabled={busy}><RotateCcw size={13} />清除</button>}
-            <button type="button" className="vision-pick" onClick={() => inputRef.current?.click()} disabled={blocked || mode !== "live"}><ImagePlus size={15} />{file ? "更换图片" : "选择菜品图片"}</button>
-            <input ref={inputRef} className="vision-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择菜品图片" onChange={(event) => { acceptFile(event.target.files?.[0]); event.target.value = ""; }} />
-          </div>
-
-          {mode === "demo" ? (
-            <p className="vision-demo-note">示例菜单没有实拍参考图。请切换到校园菜单后上传。</p>
-          ) : !file ? (
-            <div
-              className={`vision-drop${dragging ? " dragging" : ""}`}
-            >
-              <button type="button" onClick={() => inputRef.current?.click()} disabled={blocked}>
-                <Upload size={18} />
-                <span><b>点击上传或把菜品图片拖到这里</b><small>请选一张主体清晰的照片（JPG、PNG 或 WebP，最大 8 MB）</small></span>
+          <div className="photo-panel">
+            <div className="vision-head-actions">
+              <strong>拍照找菜</strong>
+              {(file || result) && <button type="button" className="text-button vision-clear" onClick={clearAll} disabled={busy}><RotateCcw size={13} />清除</button>}
+              {file && <button type="button" className="vision-pick" onClick={() => inputRef.current?.click()} disabled={blocked}>更换图片</button>}
+              <button type="button" className="icon-button photo-close" aria-label="收起拍照找菜" disabled={busy}
+                onClick={() => { setExpanded(false); toggleRef.current?.focus({ preventScroll: true }); }}>
+                <X size={16} />
               </button>
+              <input ref={inputRef} className="vision-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择菜品图片" onChange={(event) => { acceptFile(event.target.files?.[0]); event.target.value = ""; }} />
             </div>
-          ) : (
-            <div className="vision-work">
-              <div className="vision-preview-card">
-                {preview && <img src={preview} alt="待识别菜品图片预览" />}
-                <div>
-                  <b title={file.name}>{file.name}</b>
-                  <small>{sizeText(file.size)} · 仅用于本次识别，不保存原图</small>
-                </div>
-              </div>
-              <div className="vision-run-side">
-                <button type="button" className="primary-button vision-run" onClick={() => void search()} disabled={blocked || mode !== "live"}>
-                  <Search size={15} />
-                  {busy ? "正在看图找相近菜品…" : !user ? "登录后开始识图" : !configured ? "配置视觉 API 后开始" : "开始识图找菜"}
+
+            {mode === "demo" ? (
+              <p className="vision-demo-note">示例菜单没有实拍参考图。请切换到校园菜单后上传。</p>
+            ) : !file ? (
+              <div
+                className={`vision-drop${dragging ? " dragging" : ""}`}
+              >
+                <button type="button" onClick={() => inputRef.current?.click()} disabled={blocked}>
+                  <Upload size={18} />
+                  <span><b>点击上传或把菜品图片拖到这里</b><small>请选一张主体清晰的照片（JPG、PNG 或 WebP，最大 8 MB）</small></span>
                 </button>
-                {busy && <button type="button" className="text-button vision-stop" onClick={() => { abortRef.current?.abort(); setBusy(false); setError("已停止本次识图。"); }}>停止</button>}
-                <small><Sparkles size={11} /> 图片会发送给你配置的个人模型 API；请避免包含人脸、付款码等无关信息。</small>
               </div>
-            </div>
-          )}
-
-          {busy && (
-            <div className="vision-progress" role="status">
-              <BowlLoader />
-              <div><b>正在比对菜单照片…</b></div>
-            </div>
-          )}
-          {error && <p className="vision-error" role="alert"><X size={15} /> {error}</p>}
-
-          {result && (
-            <div className={`vision-result ${result.status}`} aria-live="polite">
-              {result.observed && <ObservedTags observed={result.observed} />}
-              <div className="vision-result-head">
-                <div>
-                  <b>{result.status === "found" ? <Check size={15} /> : <Search size={15} />}{resultTitle}</b>
-                  <p>{result.reason}</p>
-                </div>
-                <small>粗召回 {result.candidateCount} 道 → 视觉对照 {result.rerankedCount} 张参考照 · {(result.stats.totalMs / 1000).toFixed(1)}s</small>
-              </div>
-              {result.status === "found" && (
-                <>
-                  <div className="vision-cards">
-                    {result.matches.map((hit) => (
-                      <article key={hit.dishId} className="vision-card">
-                        <Link href={`/dishes/${encodeURIComponent(hit.dishId)}?mode=live`} className="vision-card-photo" aria-label={`查看${hit.name}详情`}>
-                          <img src={hit.imageUrl} alt={`${hit.name}参考照片`} loading="lazy" />
-                        </Link>
-                        <div className="vision-card-body">
-                          <div className="vision-card-top">
-                            <span className={`vision-sim ${hit.similarity}`}>{similarityText(hit)} · {Math.round(hit.confidence * 100)}%</span>
-                            <span className="vision-price">{hit.priceLabel}</span>
-                          </div>
-                          <h4><Link href={`/dishes/${encodeURIComponent(hit.dishId)}?mode=live`}>{hit.name}</Link></h4>
-                          <p className="vision-shop"><Store size={13} /><b>{hit.canteen}</b><span><MapPin size={12} />{hit.location || "位置未标注"}</span></p>
-                          <p className="vision-kind">{hit.categoryLabel}{hit.subcategory ? ` / ${hit.subcategory}` : ""}</p>
-                          {hit.samePoints.length > 0 && <p className="vision-same"><b>相似点</b>{hit.samePoints.join("；")}</p>}
-                          {hit.differences.length > 0 && <p className="vision-diff"><b>可能差异</b>{hit.differences.join("；")}</p>}
-                        </div>
-                      </article>
-                    ))}
+            ) : (
+              <div className="vision-work">
+                <div className="vision-preview-card">
+                  {preview && <img src={preview} alt="待识别菜品图片预览" />}
+                  <div>
+                    <b title={file.name}>{file.name}</b>
+                    <small>{sizeText(file.size)} · 仅用于本次识别，不保存原图</small>
                   </div>
-                  <p className="vision-result-note">这些是视觉外观上的相近候选，不是已确认的同款菜品；菜名、店铺来自真实菜单，口味/配料请以窗口实物与公示为准。</p>
-                </>
-              )}
-            </div>
-          )}
+                </div>
+                <div className="vision-run-side">
+                  <button type="button" className="primary-button vision-run" onClick={() => void search()} disabled={blocked || mode !== "live"}>
+                    <Search size={15} />
+                    {busy ? "正在看图找相近菜品…" : !user ? "登录后开始识图" : !configured ? "配置视觉 API 后开始" : "开始识图找菜"}
+                  </button>
+                  {busy && <button type="button" className="text-button vision-stop" onClick={() => { abortRef.current?.abort(); setBusy(false); setError("已停止本次识图。"); }}>停止</button>}
+                  <small><Sparkles size={11} /> 图片会发送给你配置的个人模型 API；请避免包含人脸、付款码等无关信息。</small>
+                </div>
+              </div>
+            )}
+
+            {busy && (
+              <div className="vision-progress" role="status">
+                <BowlLoader />
+                <div><b>正在比对菜单照片…</b></div>
+              </div>
+            )}
+            {error && <p className="vision-error" role="alert"><X size={15} /> {error}</p>}
+
+            {result && (
+              <div className={`vision-result ${result.status}`} aria-live="polite">
+                {result.observed && <ObservedTags observed={result.observed} />}
+                <div className="vision-result-head">
+                  <div>
+                    <b>{result.status === "found" ? <Check size={15} /> : <Search size={15} />}{resultTitle}</b>
+                    <p>{result.reason}</p>
+                  </div>
+                  <small>粗召回 {result.candidateCount} 道 → 视觉对照 {result.rerankedCount} 张参考照 · {(result.stats.totalMs / 1000).toFixed(1)}s</small>
+                </div>
+                {result.status === "found" && (
+                  <>
+                    <div className="vision-cards">
+                      {result.matches.map((hit) => (
+                        <article key={hit.dishId} className="vision-card">
+                          <Link href={`/dishes/${encodeURIComponent(hit.dishId)}?mode=live`} className="vision-card-photo" aria-label={`查看${hit.name}详情`}>
+                            <img src={hit.imageUrl} alt={`${hit.name}参考照片`} loading="lazy" />
+                          </Link>
+                          <div className="vision-card-body">
+                            <div className="vision-card-top">
+                              <span className={`vision-sim ${hit.similarity}`}>{similarityText(hit)} · {Math.round(hit.confidence * 100)}%</span>
+                              <span className="vision-price">{hit.priceLabel}</span>
+                            </div>
+                            <h4><Link href={`/dishes/${encodeURIComponent(hit.dishId)}?mode=live`}>{hit.name}</Link></h4>
+                            <p className="vision-shop"><Store size={13} /><b>{hit.canteen}</b><span><MapPin size={12} />{hit.location || "位置未标注"}</span></p>
+                            <p className="vision-kind">{hit.categoryLabel}{hit.subcategory ? ` / ${hit.subcategory}` : ""}</p>
+                            {hit.samePoints.length > 0 && <p className="vision-same"><b>相似点</b>{hit.samePoints.join("；")}</p>}
+                            {hit.differences.length > 0 && <p className="vision-diff"><b>可能差异</b>{hit.differences.join("；")}</p>}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                    <p className="vision-result-note">这些是视觉外观上的相近候选，不是已确认的同款菜品；菜名、店铺来自真实菜单，口味/配料请以窗口实物与公示为准。</p>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
