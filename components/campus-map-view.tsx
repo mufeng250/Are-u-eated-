@@ -68,11 +68,10 @@ export default function CampusMapView() {
     setZoom((z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round((z + d) * 100) / 100)));
 
   return (
-    <main style={{ maxWidth: 1160, margin: "0 auto", padding: "28px 24px 80px" }}>
+    <main className="meal-map" style={{ maxWidth: 1160, margin: "0 auto", padding: "28px 24px 80px" }}>
       <header style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div>
-          <p style={{ fontSize: 11, letterSpacing: 2, color: "#b29a87", margin: 0 }}>CAMPUS WALK</p>
-          <h1 style={{ fontSize: 32, margin: "6px 0 4px", letterSpacing: -0.5 }}>从哪到哪，走几步。</h1>
+          <h1 style={{ fontSize: 32, margin: "6px 0 4px", letterSpacing: -0.5 }}>校园地图</h1>
           <p style={{ margin: 0, color: "#8d7a6b", fontSize: 14 }}>
             距离按地图比例尺估算，为步行最短路径；楼内楼层请到现场按指示牌前往。
           </p>
@@ -141,7 +140,7 @@ export default function CampusMapView() {
                       fill="none" stroke="#d43830" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" strokeOpacity={0.92}
                     />
                     {route.points.map((p, i) => (
-                      <circle key={"p" + i} cx={p.x} cy={p.y}
+                      <circle className={i === route.points.length - 1 ? "route-end" : ""} key={"p" + i} cx={p.x} cy={p.y}
                         r={i === 0 || i === route.points.length - 1 ? 13 : 7}
                         fill={i === 0 ? "#2f9e44" : i === route.points.length - 1 ? "#d43830" : "#fff"}
                         stroke="#d43830" strokeWidth={4} />

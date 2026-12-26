@@ -45,7 +45,7 @@ export default function AgentPlanCards({ result, onDish }: { result: AgentResult
   const exactCount = plans.filter((plan) => plan.satisfaction === "exact").length;
   const partialCount = plans.length - exactCount;
 
-  async function addPlan(plan: AgentPlanResult) {
+  async function addPlan(plan: AgentPlanResult, source: HTMLButtonElement) {
     if (busy) return;
     setBusy(plan.id); setNotice(null);
     try {
@@ -63,7 +63,7 @@ export default function AgentPlanCards({ result, onDish }: { result: AgentResult
           throw new Error(`「${row.card.name}」的菜单或价格有变化，整套未加入，请重新规划。`);
         }
       }
-      cart.addBundle(plan.items.map((row) => ({ id: row.card.dishId, mode: result.mode, quantity: row.quantity })));
+      cart.addBundle(plan.items.map((row) => ({ id: row.card.dishId, mode: result.mode, quantity: row.quantity })), source);
       cart.setMode(result.mode);
       const count = plan.items.reduce((sum, row) => sum + row.quantity, 0);
       setNotice({ planId: plan.id, ok: true, text: `已整套加入 ${count} 份商品，按 ${plan.storeCount} 个窗口分别结算。` });
@@ -76,9 +76,8 @@ export default function AgentPlanCards({ result, onDish }: { result: AgentResult
     <section className="agent-plans" aria-label="AI 推荐方案">
       <div className="agent-plans-head">
         <div>
-          <span className="detail-kicker">PLANS · RANKED BY CONVENIENCE</span>
           <h2>AI 为你找到 {plans.length} 个方案</h2>
-          <p>按「现成套餐 ＞ 同店散件 ＞ 跨店散件」排序；每套都单独过了法官核验。{exactCount > 0 ? `${exactCount} 套完全满足` : "暂无完全满足方案"}{partialCount > 0 ? ` · ${partialCount} 套折中参考（原因与差别已标在卡内）` : ""}。</p>
+          <p>优先展示现成套餐，其次是同店搭配和跨店搭配。{exactCount > 0 ? `${exactCount} 套完全满足` : "暂无完全满足方案"}{partialCount > 0 ? ` · ${partialCount} 套折中参考（原因与差别已标在卡内）` : ""}。</p>
         </div>
         <span className="agent-plans-summary"><ShoppingBag size={14} /> 共 {plans.length} 套 <small>各自合计，互不叠加</small></span>
       </div>
@@ -129,7 +128,7 @@ export default function AgentPlanCards({ result, onDish }: { result: AgentResult
               {notice?.planId === plan.id && <p className={`agent-plan-notice ${notice.ok ? "ok" : "error"}`} role="status">{notice.ok ? <Check size={14} /> : null}{notice.text}</p>}
 
               <footer className="agent-plan-actions">
-                <button type="button" className="primary-button agent-plan-add" disabled={!!busy || plan.items.length === 0} onClick={() => void addPlan(plan)}>
+                <button type="button" className="primary-button agent-plan-add" disabled={!!busy || plan.items.length === 0} onClick={(event) => void addPlan(plan, event.currentTarget)}>
                   <Plus size={15} />{busy === plan.id ? "核对菜单…" : "整套加入"}
                 </button>
                 {plan.fulfillment === "pickup" && (
@@ -143,7 +142,7 @@ export default function AgentPlanCards({ result, onDish }: { result: AgentResult
                 <summary><ChevronDown size={13} /> 这套的核验结果与证据引用（{plan.items.length} 项 · {plan.checks.length} 项检查）</summary>
                 <ul className="agent-plan-checks">{plan.checks.map((check) => <li key={check.id} className={check.pass ? "ok" : "fail"}>{check.pass ? <Check size={12} /> : null}{check.label}</li>)}</ul>
                 {plan.items.map(({ card, citedTags }) => <p key={card.dishId}><b>{card.name}</b>：{citedTags.length ? citedTags.map((tag) => `${tag.label}（${tag.id}${tag.provisional ? " · 初标待审" : ""}${tag.subjective ? " · 主观口碑" : ""}）`).join("、") : "仅引用菜品真实卡片属性，无额外证据标签"}</p>)}
-                <small>商品行合计 {lineTotal > 0 ? `¥${yuan(lineTotal)}` : cardPricePending(plan)}；AI 说明是软性措辞，硬事实与取舍以核验结果为准。</small>
+                <small>商品行合计 {lineTotal > 0 ? `¥${yuan(lineTotal)}` : cardPricePending(plan)}。</small>
               </details>
             </article>
           );

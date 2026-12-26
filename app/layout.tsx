@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./motion.css";
 import UserProvider from "@/components/user-provider";
 import { SidebarProvider } from "@/components/app-sidebar";
 import CartProvider from "@/components/cart-provider";
 export const metadata: Metadata = {
   title: "今天吃什么 · 日常食事",
   description:
-    "给选择困难的一餐，一个刚刚好的答案。你的日常吃饭助手。",
+    "按预算、口味和忌口查看菜单，选择单品或搭配套餐。",
   robots: { index: false, follow: false },
 };
 export default function RootLayout({

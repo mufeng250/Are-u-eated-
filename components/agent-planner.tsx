@@ -1,6 +1,7 @@
 "use client";
+import { MealHeading, BowlLoader, mealScrollBehavior } from "./meal-motion";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUp, Check, ChevronDown, Leaf, LoaderCircle, MapPin, Minus, Plus, RotateCcw, Search, ShieldCheck, ShoppingBag, Sparkles, Wallet, X } from "lucide-react";
@@ -128,7 +129,7 @@ function TraceRow({ event }: { event: AgentTraceEvent }) {
     <li className={`agent-trace-row judge ${event.pass ? "pass" : "fail"}${event.membershipOnly ? " membership" : ""}`}>
       <span className="agent-trace-icon">{event.pass ? <ShieldCheck size={15} /> : <X size={15} />}</span>
       <div>
-        <p><b>法官核验（第 {event.attempt} 次）：{event.pass ? (event.membershipOnly ? "菜单来源核验通过（折中方案，不判预算/过敏/组成）" : "通过，允许上桌") : "驳回，退回修订"}</b></p>
+        <p><b>条件核验（第 {event.attempt} 次）：{event.pass ? (event.membershipOnly ? "菜单来源核验通过（折中方案，不判预算/过敏/组成）" : "通过") : "驳回，退回修订"}</b></p>
         <CheckList checks={event.checks} />
         <ViolationList violations={event.violations} />
         {event.membershipOnly && event.pass && <ViolationList violations={event.advisories ?? []} advisory />}
@@ -168,13 +169,10 @@ export default function AgentPlanner() {
   const [hasWorkedOnThisPage, setHasWorkedOnThisPage] = useState(false);
   const [scrollToWorkflowRequest, setScrollToWorkflowRequest] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
+  const [examplesOpen, setExamplesOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const workflowAnchorRef = useRef<HTMLDivElement | null>(null);
   const rulesKey = user ? `campus-bites:agent-rules:v1:${user.id}` : "";
-  const handleVisionBusy = useCallback((next: boolean) => {
-    setVisionBusy(next);
-    if (next) setHasWorkedOnThisPage(true);
-  }, []);
 
   useEffect(() => {
     if (!rulesKey) { setRules(""); setRulesSaved(""); return; }
@@ -216,8 +214,7 @@ export default function AgentPlanner() {
     if (!scrollToWorkflowRequest) return;
     // Runs after the first idle->working render has swapped picks for the workflow.
     const frame = window.requestAnimationFrame(() => {
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      workflowAnchorRef.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      workflowAnchorRef.current?.scrollIntoView({ behavior: mealScrollBehavior(), block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [scrollToWorkflowRequest]);
@@ -272,6 +269,7 @@ export default function AgentPlanner() {
     voice.cancel();
     abortRef.current?.abort();
     setBusy(false); setError(""); setTrace([]); setResult(null); setTraceOpen(false);
+    setHasWorkedOnThisPage(false);
     setMessage(""); setConstraints({ ...defaultConstraints });
     setAvoidText(""); setAllergyText(""); setFiltersOpen(false);
     window.requestAnimationFrame(() => inputRef.current?.focus());
@@ -303,7 +301,7 @@ export default function AgentPlanner() {
     sidebar.closeMobile();
     if (tab === "today") {
       resetAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: mealScrollBehavior() });
     } else {
       router.push(`/classic?restore=1&tab=${tab}`);
     }
@@ -389,17 +387,17 @@ export default function AgentPlanner() {
         active="today"
         busy={anyBusy}
         onNavigate={navigateFromSidebar}
-        onNewMeal={() => { resetAll(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+        onNewMeal={() => { resetAll(); window.scrollTo({ top: 0, behavior: mealScrollBehavior() }); }}
       />
       <div className="main-shell">
         <header className="topbar">
           <div className="topbar-left">
             <SidebarToggle sidebar={sidebar} />
-            <span className="desktop-eyebrow">一餐一念，好好吃饭</span>
+            <span className="desktop-eyebrow">AI 推荐</span>
             <span className="mobile-brand">今天吃什么</span>
           </div>
           <div className="topbar-right">
-            <span className="campus-location"><MapPin size={14} />今天吃什么</span>
+            <span className="campus-location"><MapPin size={14} />{mode === "demo" ? "网络示例" : "校园菜单"}</span>
             <button
               type="button"
               className={`mode-button ${mode === "demo" ? "mode-active" : ""}`}
@@ -413,11 +411,7 @@ export default function AgentPlanner() {
         </header>
         <main>
           <div className={`today-page agent-home ${result ? "has-result" : ""}`}>
-            <section className="hero">
-              <div className="hero-kicker"><span />FOR YOUR NEXT GOOD MEAL</div>
-              <h1>今天<span className="hero-red">吃什么</span>？<span className="hero-spark">✳</span></h1>
-              <p className="hero-description">把纠结留给我，把好好吃饭留给你。</p>
-            </section>
+            <MealHeading />
 
             <section className="composer-section" aria-label="AI 点餐规划">
               {mode === "demo" && (
@@ -432,23 +426,56 @@ export default function AgentPlanner() {
                 aria-busy={busy}
               >
                 <label className="sr-only" htmlFor="agent-message">描述这一餐想怎么吃</label>
-                <textarea
-                  id="agent-message"
-                  ref={inputRef}
-                  rows={3}
-                  maxLength={1000}
-                  value={voice.value}
-                  readOnly={voice.active}
-                  onChange={(event) => setMessage(event.target.value)}
-                  onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void run(); } }}
-                  disabled={busy}
-                  placeholder={recommendationType === "bundle" ? "比如，20元以内，不辣，想吃饭配一杯喝的……" : "比如，15元左右，想吃点热乎的，不要面……"}
-                />
+                <div className="prompt-field"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) setExamplesOpen(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && examplesOpen) {
+                      event.stopPropagation();
+                      inputRef.current?.focus({ preventScroll: true });
+                      setExamplesOpen(false);
+                    }
+                  }}
+                >
+                  <textarea
+                    id="agent-message"
+                    onFocus={() => setExamplesOpen(true)}
+                    onClick={() => setExamplesOpen(true)}
+                    ref={inputRef}
+                    rows={3}
+                    maxLength={1000}
+                    value={voice.value}
+                    readOnly={voice.active}
+                    onChange={(event) => { setExamplesOpen(false); setMessage(event.target.value); }}
+                    onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void run(); } }}
+                    disabled={busy}
+                    placeholder={recommendationType === "bundle" ? "比如，20 元内，米饭配饮料，不辣" : "比如，15 元左右，想吃点热的"}
+                  />
+                  {examplesOpen && !anyBusy && !voice.active && (
+                    <div className="agent-examples" role="group" aria-label="示例需求">
+                      {EXAMPLES[recommendationType].map((example) => (
+                        <button type="button" key={example}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => {
+                            setMessage(example);
+                            setError("");
+                            inputRef.current?.focus({ preventScroll: true });
+                            setExamplesOpen(false);
+                          }}>{example}</button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <div className="composer-bottom">
-                  <span className="composer-hint">
-                    <Sparkles size={15} />
-                    {busy ? "AI 正在查证、核价与权衡取舍…" : recommendationType === "bundle" ? "告诉我预算和想吃的，其余交给 AI 自己查、自己配" : "告诉我今天想吃什么，AI 自己查证据来推荐"}
-                  </span>
+                  {!viewerReady || !aiReady ? (
+                    <span className="composer-wait" role="status"><BowlLoader />正在读取账号设置…</span>
+                  ) : (
+                    <span className="composer-hint">
+                      <Sparkles size={15} />
+                      {busy ? "正在查找菜品…" : recommendationType === "bundle" ? "合计不含配送费" : "可填写预算和忌口"}
+                    </span>
+                  )}
                   <div className="composer-actions">
                     <VoiceButton voice={voice} disabled={anyBusy} />
                     <button type="submit" className="submit-button agent-home-submit" disabled={anyBusy || voice.active || !message.trim() || !viewerReady || !aiReady}>
@@ -459,15 +486,13 @@ export default function AgentPlanner() {
                 <VoiceStatus voice={voice} />
               </form>
 
-              <DishImageSearch mode={mode} disabled={busy || voice.active} onBusyChange={handleVisionBusy} />
-
               <div className="agent-home-tools">
                 <div className="agent-type-switch" role="group" aria-label="推荐形式">
-                  <button type="button" className={recommendationType === "single" ? "active" : ""} title="1–3 道单品候选，每道单独满足要求" onClick={() => { if (busy || recommendationType === "single") return; setRecommendationType("single"); setError(""); setTrace([]); setResult(null); }} disabled={busy}>
+                  <button type="button" aria-pressed={recommendationType === "single"} className={recommendationType === "single" ? "active" : ""} title="1–3 道单品候选，每道单独满足要求" onClick={() => { if (busy || recommendationType === "single") return; setRecommendationType("single"); setError(""); setTrace([]); setResult(null); }} disabled={busy}>
                     <b>单品推荐</b><small>1–3 道候选</small>
                   </button>
-                  <button type="button" className={recommendationType === "bundle" ? "active" : ""} title="AI 自己凑齐组成与整餐预算；凑不齐时给折中方案" onClick={() => { if (busy || recommendationType === "bundle") return; setRecommendationType("bundle"); setError(""); setTrace([]); setResult(null); }} disabled={busy}>
-                    <b>配一整套餐</b><small>凑齐组成与预算</small>
+                  <button type="button" aria-pressed={recommendationType === "bundle"} className={recommendationType === "bundle" ? "active" : ""} title="按所选组成搭配，条件不足时列出替代方案" onClick={() => { if (busy || recommendationType === "bundle") return; setRecommendationType("bundle"); setError(""); setTrace([]); setResult(null); }} disabled={busy}>
+                    <b>套餐推荐</b><small>凑齐组成与预算</small>
                   </button>
                 </div>
                 {(busy || trace.length > 0 || result) && (
@@ -523,7 +548,7 @@ export default function AgentPlanner() {
                   options={[{ value: "", label: "全部食堂" }, ...canteens.map((name) => ({ value: name, label: name }))]}
                 />
                 <button className="reset-filters" type="button" aria-label="重置筛选条件" title="重置筛选条件" onClick={resetFilters}>
-                  <RotateCcw size={14} />
+                  <RotateCcw size={14} /><span>重置筛选</span>
                 </button>
               </fieldset>
 
@@ -550,37 +575,35 @@ export default function AgentPlanner() {
                 </div>
               )}
 
-              <div className="agent-examples" aria-label="示例需求">
-                {EXAMPLES[recommendationType].map((example) => (
-                  <button type="button" key={example} onClick={() => { voice.cancel(); setMessage(example); setError(""); }} disabled={busy}>{example}</button>
-                ))}
+              <div className="composition-slide" inert={recommendationType !== "bundle"}>
+                <div>
+                    <div className="agent-composition">
+                      <div className="agent-composition-head"><span>套餐组成</span><small>共 {compositionTotal} 份（可选 1–6 份）</small></div>
+                      <div className="agent-composition-grid">
+                        {mealCategories.map((key) => (
+                          <div key={key} className={`agent-counter ${composition[key] > 0 ? "on" : ""}`}>
+                            <span>{categoryLabels[key]}</span>
+                            <div>
+                              <button type="button" aria-label={`减少${categoryLabels[key]}`} onClick={() => changeCount(key, -1)} disabled={busy || composition[key] <= 0}><Minus size={13} /></button>
+                              <b>{composition[key]}</b>
+                              <button type="button" aria-label={`增加${categoryLabels[key]}`} onClick={() => changeCount(key, 1)} disabled={busy || compositionTotal >= 6}><Plus size={13} /></button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <p className="agent-hint">{compositionLabel(composition)}。仅搭配已确认分类的菜品。</p>
+                    </div>
+                </div>
               </div>
 
-              {recommendationType === "bundle" && (
-                <div className="agent-composition">
-                  <div className="agent-composition-head"><span>想要的组成</span><small>合计 {compositionTotal} 份（1–6 份）；尽量凑齐，实在凑不齐 AI 会给出明示取舍的替代方案</small></div>
-                  <div className="agent-composition-grid">
-                    {mealCategories.map((key) => (
-                      <div key={key} className={`agent-counter ${composition[key] > 0 ? "on" : ""}`}>
-                        <span>{categoryLabels[key]}</span>
-                        <div>
-                          <button type="button" aria-label={`减少${categoryLabels[key]}`} onClick={() => changeCount(key, -1)} disabled={busy || composition[key] <= 0}><Minus size={13} /></button>
-                          <b>{composition[key]}</b>
-                          <button type="button" aria-label={`增加${categoryLabels[key]}`} onClick={() => changeCount(key, 1)} disabled={busy || compositionTotal >= 6}><Plus size={13} /></button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="agent-hint">当前要求：{compositionLabel(composition)}。未人工核实用途分类的菜不会被 AI 拿来充数。</p>
-                </div>
-              )}
+              <DishImageSearch mode={mode} disabled={busy || voice.active} onBusyChange={setVisionBusy} />
 
               <details className="agent-rules">
-                <summary><span><Sparkles size={14} /> 我的饭规 <small>像给 AI 留一张便签：只记软偏好，只存当前浏览器</small></span><span className="agent-rules-state">{rulesNotice ? "已保存" : rules.trim() && rules.trim() !== rulesSaved ? "未保存" : rulesSaved ? "已载入" : "未填写"}</span></summary>
-                <p className="agent-hint">只写<strong>软偏好</strong>：爱吃热乎、愿意探新、别总吃面……它不能修改预算、辣度、过敏等明确要求，也不能让 AI 获得新权限。模型只把它当偏好数据，不当系统命令。</p>
+                <summary><span><Sparkles size={14} /> 我的饭规</span><span className="agent-rules-state">{rulesNotice ? "已保存" : rules.trim() && rules.trim() !== rulesSaved ? "未保存" : rulesSaved ? "已载入" : "未填写"}</span></summary>
+                <p className="agent-hint">口味偏好保存在当前浏览器。推荐时会优先遵守你设置的预算、辣度和过敏限制。</p>
                 <textarea className="agent-rules-text" rows={5} maxLength={2000} value={rules} onChange={(event) => { setRules(event.target.value); setRulesNotice(""); }} disabled={busy} placeholder={"# 我的饭规\n- 喜欢热乎、有汤的，晚上不太想吃油炸\n- 愿意尝试没去过的窗口，但不想跑太远\n- 连续两天吃面会腻"} />
                 <div className="agent-rules-actions">
-                  <button type="button" className="text-button" onClick={() => { setRules("- 喜欢热乎、有汤的东西，晚上不太想吃油炸\n- 愿意尝试没去过的窗口，但别天天吃面\n- 预算可以稍微超一点，但别每顿都超"); setRulesNotice(""); }} disabled={busy}>填入示例</button>
+                  <button type="button" className="text-button" onClick={() => { setRules("- 喜欢热乎、有汤的东西，晚上不太想吃油炸\n- 愿意尝试没去过的窗口，但别天天吃面\n- 想喝热汤"); setRulesNotice(""); }} disabled={busy}>填入示例</button>
                   <button type="button" className="primary-button" onClick={saveRules} disabled={busy}>保存饭规</button>
                 </div>
               </details>
@@ -588,7 +611,7 @@ export default function AgentPlanner() {
               {error && <p className="agent-error" role="alert"><X size={15} /> {error}</p>}
 
               <div className="agent-home-footnote">
-                <span><ShieldCheck size={13} /> {mode === "demo" ? "网络历史示例 · 仅供演示 · 折中取舍明示" : "校园真实菜单 · 证据可追溯 · 折中取舍明示"}</span>
+                <span><ShieldCheck size={13} /> {mode === "demo" ? "网络历史示例" : "校园菜单"}</span>
                 <span className="agent-home-account">
                   {!viewerReady ? "正在读取账号…" : !user ? (
                     <button type="button" className="agent-link-button" onClick={openLogin}>登录并配置自己的 API →</button>
@@ -611,7 +634,7 @@ export default function AgentPlanner() {
 
             {trace.length > 0 && (
               <details className="agent-workflow-log" open={traceOpen} onToggle={(event) => { if (event.currentTarget.open !== traceOpen) setTraceOpen(event.currentTarget.open); }}>
-                <summary>展开真实执行轨迹（{trace.length} 条）</summary>
+                <summary>查看处理记录（{trace.length} 条）</summary>
                 <ol className="agent-trace">{trace.map((event) => <TraceRow key={`${event.seq}-${event.type}`} event={event} />)}</ol>
               </details>
             )}
@@ -622,15 +645,15 @@ export default function AgentPlanner() {
               <section className="agent-result">
                 <div className="agent-result-head">
                   <div>
-                    <span className={`agent-result-badge${partial ? " partial" : ""}`}><ShieldCheck size={14} /> {partial ? "折中参考方案 · 未完全满足 / 待确认" : "法官程序已放行"}</span>
+                    <span className={`agent-result-badge${partial ? " partial" : ""}`}><ShieldCheck size={14} /> {partial ? "部分条件未满足" : "已核对菜单和条件"}</span>
                     <h2>{result.title}</h2>
                     {result.summary && <p>{result.summary}</p>}
                   </div>
                   <div className="agent-result-total">
                     {result.recommendationType === "bundle" ? (
-                      <><small>整套合计</small><strong>{yuan(result.totalCents)}</strong>{result.budgetCents !== null && <small>预算 {yuan(result.budgetCents)}</small>}{budgetOverCents > 0 && <small className="agent-over-budget">比预算高 {yuan(budgetOverCents)} · 需加预算到约 {yuan(result.totalCents)}</small>}{partial && budgetOverCents <= 0 && <small>折中参考 · 非完全满足</small>}</>
+                      <><small>整套合计</small><strong>{yuan(result.totalCents)}</strong>{result.budgetCents !== null && <small>预算 {yuan(result.budgetCents)}</small>}{budgetOverCents > 0 && <small className="agent-over-budget">比预算高 {yuan(budgetOverCents)} · 需加预算到约 {yuan(result.totalCents)}</small>}{partial && budgetOverCents <= 0 && <small>部分条件待确认</small>}</>
                     ) : (
-                      <><small>单品候选</small><strong>{result.items.length} 道</strong><small>{partial ? "折中参考" : "每道都单独合规"}</small></>
+                      <><small>单品候选</small><strong>{result.items.length} 道</strong><small>{partial ? "折中参考" : "每道均符合条件"}</small></>
                     )}
                   </div>
                 </div>
@@ -638,10 +661,10 @@ export default function AgentPlanner() {
                   <div className="agent-compromise-panel" role="status">
                     <div className="agent-compromise-head">
                       <div>
-                        <span>PARTIAL · DIFFERENCE FROM REQUEST</span>
-                        <b>折中说明：为什么不是完整方案，以及差在哪里</b>
+
+                        <b>与需求的差异</b>
                       </div>
-                      <small>以下由原需求、当前方案与法官偏离项确定性生成；AI 的说明只是补充，不能替代这份核对。</small>
+                      <small>以下由原需求、当前方案与核对结果生成。</small>
                     </div>
                     {result.compromise ? (
                       <>
@@ -689,7 +712,7 @@ export default function AgentPlanner() {
                       </div>
                       {citedTags.length > 0 && (
                         <div className="agent-citations">
-                          <small>推荐理由引用的证据标签（法官已核对存在）</small>
+                          <small>菜品标签</small>
                           <ul>{citedTags.map((tag) => <li key={tag.id} title={tag.evidence} className={[tag.subjective ? "subjective" : "", tag.provisional ? "provisional" : ""].filter(Boolean).join(" ")}><b>{tag.label}</b><code>{tag.id}</code>{tag.subjective && <em>主观口碑</em>}{tag.provisional && <em>菜名初标·待审</em>}</li>)}</ul>
                         </div>
                       )}
@@ -726,7 +749,7 @@ export default function AgentPlanner() {
                 )}
                 <div className="agent-result-foot">
                   <CheckList checks={result.checks} />
-                  <p>本次过程：{result.stats.steps} 步 · 模型调用 {result.stats.modelCalls} 次 · 工具调用 {result.stats.toolCalls} 次 · 法官核验 {result.stats.judgeAttempts} 次 · 修订 {result.stats.repairs} 次。AI 说明是软性措辞；硬事实以卡片与法官核验为准。</p>
+                  <p>本次过程：{result.stats.steps} 步 · 模型调用 {result.stats.modelCalls} 次 · 工具调用 {result.stats.toolCalls} 次 · 条件核验 {result.stats.judgeAttempts} 次 · 修订 {result.stats.repairs} 次。</p>
                 </div>
               </section>
             )}

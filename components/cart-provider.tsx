@@ -16,11 +16,47 @@ export function releaseCheckout(order: DemoOrder, userId: string) {
         if (saved?.orderId === order.id) sessionStorage.removeItem(key);
     } catch { /* Browsers can disable session storage. */ }
 }
+// Use the initiating button, never restored cart counts, to trigger feedback.
+function showCartAddition(source?: HTMLElement) {
+    if (!source?.isConnected || !Element.prototype.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = document.querySelector<HTMLElement>(".cart-launcher");
+    if (!target) return;
+    const count = target.querySelector("span");
+    const pulse = () => count?.animate(
+        [{ transform: "scale(1)" }, { transform: "scale(1.13)" }, { transform: "scale(1)" }],
+        { duration: 290, easing: "ease-out" }
+    );
+    const card = source.closest(".store-menu-item, .bundle-card, .agent-plan-card");
+    const image = card?.querySelector<HTMLImageElement>("img");
+    const start = source.getBoundingClientRect();
+    if (!image?.complete || !image.naturalWidth || start.bottom < 0 || start.top > innerHeight || target.matches("[aria-expanded=true]")) {
+        pulse();
+        return;
+    }
+    const end = target.getBoundingClientRect();
+    const dx = end.left + end.width / 2 - start.left - start.width / 2;
+    const dy = end.top + end.height / 2 - start.top - start.height / 2;
+    const thumb = new Image();
+    thumb.className = "meal-flight";
+    thumb.alt = "";
+    thumb.src = image.currentSrc || image.src;
+    thumb.style.left = start.left + start.width / 2 - 21 + "px";
+    thumb.style.top = start.top + start.height / 2 - 21 + "px";
+    document.body.appendChild(thumb);
+    const flight = thumb.animate([
+        { transform: "scale(.75)" },
+        { transform: "translate(" + dx * .42 + "px," + (dy * .42 - 44) + "px) scale(1)" },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(.22)", opacity: .25 }
+    ], { duration: 420, easing: "cubic-bezier(.3,.05,.55,1)" });
+    flight.onfinish = () => { thumb.remove(); if (target.isConnected) pulse(); };
+    flight.oncancel = () => thumb.remove();
+}
+
 type CartState = {
     lines: CartLine[];
     mode: Mode;
     setMode: (m: Mode) => void;
-    setQuantity: (id: string, mode: Mode, quantity: number) => void;
+    setQuantity: (id: string, mode: Mode, quantity: number, source?: HTMLElement) => void;
     quantity: (id: string, mode: Mode) => number;
     shops: Shop[];
     error: string;
@@ -29,7 +65,7 @@ type CartState = {
     registerOrder: (id: string) => void;
     ready: boolean;
     loading: boolean;
-    addBundle: (items: CartLine[]) => void;
+    addBundle: (items: CartLine[], source?: HTMLElement) => void;
 };
 const Context = createContext<CartState | null>(null);
 export function useCart() { const c = useContext(Context); if (!c)
@@ -79,7 +115,7 @@ export default function CartProvider({ children }: {
             setShops(d.stores); }).catch(e => { if (active)
             setError(e.message); }).finally(()=>{if(active)setLoading(false);}); return () => { active = false; };
     }, [mode, revision, ready, shouldLoadStores]);
-    function setQuantity(id: string, m: Mode, quantity: number) {
+    function setQuantity(id: string, m: Mode, quantity: number, source?: HTMLElement) {
         if (!ready)
             return;
         const q = Math.min(99, Math.max(0, Math.trunc(quantity)));
@@ -90,6 +126,7 @@ export default function CartProvider({ children }: {
         const next=q?previous?old.map(i=>i.id===id&&i.mode===m?{...i,quantity:q}:i):[...old,{id,mode:m,quantity:q}]:old.filter(i=>i.id!==id||i.mode!==m);
         try{localStorage.setItem(KEY,JSON.stringify(next));}catch{setError("浏览器无法保存购物车，请重试。");return;}
         linesRef.current=next;setLines(next);
+        if (q > previous) showCartAddition(source);
         if(user&&q>previous)trackBehavior(id,m,"cart");
     }
     function consume(order: DemoOrder) {
@@ -123,12 +160,13 @@ export default function CartProvider({ children }: {
     catch {
         setError("浏览器无法记录待清理购物车，支付后请手动核对。");
     } }
-    function addBundle(items: CartLine[]) {
+    function addBundle(items: CartLine[], source?: HTMLElement) {
         if (!ready) throw new Error("购物车正在恢复，请稍后重试。");
         const next = addCartItems(linesRef.current, items);
         try { localStorage.setItem(KEY, JSON.stringify(next)); }
         catch { throw new Error("浏览器无法保存购物车，整套未加入。"); }
         linesRef.current = next; setLines(next);
+        showCartAddition(source);
         if(user)for(const row of items)trackBehavior(row.id,row.mode,"cart");
     }
     return <Context.Provider value={{ lines, ready, loading, mode, setMode, setQuantity, quantity: (id, m) => lines.find(l => l.id === id && l.mode === m)?.quantity || 0, shops, error, reload: () => setRevision(v => v + 1), consume, registerOrder, addBundle }}>{children}<FloatingCart /></Context.Provider>;
@@ -141,7 +179,7 @@ export function Quantity({ id, mode, disabled = false }: {
     const cart = useCart(), q = cart.quantity(id, mode);
     return <div className="quantity-control">
     {q > 0 && <><button type="button" aria-label="减少一份" onClick={() => cart.setQuantity(id, mode, q - 1)}><Minus size={14}/></button><span aria-label="数量">{q}</span></>}
-    <button type="button" className="quantity-plus" disabled={disabled || q >= 99 || !cart.ready} aria-label="加入购物车" onClick={() => cart.setQuantity(id, mode, q + 1)}><Plus size={16}/></button>
+    <button type="button" className="quantity-plus" disabled={disabled || q >= 99 || !cart.ready} aria-label="加入购物车" onClick={(e) => cart.setQuantity(id, mode, q + 1, e.currentTarget)}><Plus size={16}/></button>
   </div>;
 }
 function FloatingCart() {
@@ -158,7 +196,7 @@ function FloatingCart() {
     const missing = rows.filter(l => !cart.shops.some(s => s.items.some(i => i.id === l.id)));
     return <div className="floating-cart-root" ref={root}>
     {open && <><button className="cart-backdrop" aria-label="关闭购物车" onClick={() => setOpen(false)}/><section className="cart-panel" role="dialog" aria-modal="true" aria-label="演示购物车">
-      <header><div><h3>这一餐的购物车</h3><small>{cart.mode === "demo" ? "网络示例" : "校园菜单"} · 演示点餐</small></div><button className="icon-button cart-close" aria-label="关闭购物车" onClick={() => setOpen(false)}><X size={20}/></button></header>
+      <header><div><h3>购物车</h3><small>{cart.mode === "demo" ? "网络示例" : "校园菜单"} · 演示点餐</small></div><button className="icon-button cart-close" aria-label="关闭购物车" onClick={() => setOpen(false)}><X size={20}/></button></header>
       <p className="commerce-note">不实际扣款，不通知商家或骑手。每次结算一家店。</p>
       {cart.error && <p role="alert">{cart.error}<button className="text-button" onClick={cart.reload}>重试</button></p>}
       {!count && <div className="commerce-empty">还没选菜，去店家里看看吧。<Link href={`/browse?mode=${cart.mode}`}>浏览店家 →</Link></div>}

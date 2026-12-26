@@ -12,7 +12,6 @@ import {
   ArrowUpRight,
   Bookmark,
   ChevronUp,
-  Coffee,
   History,
   LogOut,
   MapPin,
@@ -219,7 +218,7 @@ function SidebarAccount() {
         </span>
         <span className="account-copy sidebar-text">
           <strong>{title}</strong>
-          <span>{user ? "好好吃饭，好好生活" : "登录后留下你的口味"}</span>
+          {user && <span>账号设置</span>}
         </span>
         <ChevronUp size={14} className="account-chevron sidebar-text" />
       </button>
@@ -288,14 +287,14 @@ export default function AppSidebar({
               onNewMeal();
             }}
             disabled={busy}
-            title="开启新的一餐"
-            aria-label="开启新的一餐"
+            title="新建推荐"
+            aria-label="新建推荐"
           >
             <Plus size={17} />
-            <span className="sidebar-text">开启新的一餐</span>
+            <span className="sidebar-text">新建推荐</span>
             <span className="sidebar-text new-meal-arrow">↗</span>
           </button>
-          <div className="nav-caption sidebar-text">我的食事</div>
+          <div className="nav-caption sidebar-text">菜单与订单</div>
           <nav aria-label="主导航">
             <Link href={`/browse?mode=${shoppingMode}`} className={`nav-item ${active === "browse" ? "active" : ""}`} title="店家总览" onClick={()=>{onLeave?.();sidebar.closeMobile();}}><Store size={17}/><span className="sidebar-text">店家总览</span></Link>
             <Link href="/map" className="nav-item" title="校园地图" onClick={()=>{onLeave?.();sidebar.closeMobile();}}><MapPin size={17}/><span className="sidebar-text">校园地图</span></Link>
@@ -303,7 +302,7 @@ export default function AppSidebar({
             {[
               { tab: "today", text: "今天吃什么", Icon: Utensils },
               { tab: "favorites", text: "我的收藏", Icon: Bookmark },
-              { tab: "history", text: "最近吃过的灵感", Icon: History },
+              { tab: "history", text: "推荐历史", Icon: History },
             ].map(({ tab, text, Icon }) => (
               <button
                 key={tab}
@@ -324,18 +323,6 @@ export default function AppSidebar({
               </button>
             ))}
           </nav>
-          <div className="sidebar-note sidebar-text">
-            <div className="note-icon">
-              <Coffee size={20} />
-            </div>
-            <p>
-              认真吃饭，
-              <br />
-              也是校园生活的大事。
-            </p>
-            <span>愿你每一餐都刚刚好。</span>
-            <div className="note-dots">✳</div>
-          </div>
         </div>
         <div className="sidebar-bottom">
           <Link

@@ -1,4 +1,5 @@
 "use client";
+import { MealHeading, mealScrollBehavior } from "./meal-motion";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -404,7 +405,7 @@ export default function CampusApp() {
       setResultOwner(owner);setFulfillment(data.fulfillment??fulfillment);setResult(data);setConstraints(data.constraints);setAvoidText(data.constraints.avoid.join("、"));setAllergyText(data.constraints.allergies.join("、"));
       setSeenIds(data.seenIds);setSeenBundleIds(data.seenBundleIds||[]);setMessage("");
       if(data.status==="ok")setHistory(previous=>[{id:crypto.randomUUID(),owner,at:new Date().toISOString(),message:text||"帮我决定",response:data},...previous].slice(0,30));
-      setTimeout(()=>resultRef.current?.scrollIntoView({behavior:"smooth",block:"start"}),80);
+      setTimeout(()=>resultRef.current?.scrollIntoView({behavior:mealScrollBehavior(),block:"start"}),80);
     }catch(error){
       if(serial!==requestSerial.current)return;
       if(controller.signal.aborted){setCancelled(true);return;}
@@ -424,7 +425,7 @@ export default function CampusApp() {
           )
         : [{ ...item, savedMode: itemMode }, ...previous].slice(0, 100),
     );
-    setToast(exists ? "已取消收藏" : "已收藏，留给下一次纠结");
+    setToast(exists ? "已取消收藏" : "已收藏");
   }
   const activeCount =
     constraints.avoid.length +
@@ -620,14 +621,11 @@ export default function CampusApp() {
           <div className="topbar-left">
             <SidebarToggle sidebar={sidebar} />
 
-            <span className="desktop-eyebrow">一餐一念，好好吃饭</span>
+            <span className="desktop-eyebrow">经典推荐</span>
             <span className="mobile-brand">今天吃什么</span>
           </div>
           <div className="topbar-right">
-            <span className="campus-location">
-              <MapPin size={14} />
-              今天吃什么
-            </span>
+            <span className="campus-location"><MapPin size={14} />{mode === "demo" ? "网络示例" : "校园菜单"}</span>
             <button
               className={`mode-button ${mode === "demo" ? "mode-active" : ""}`}
               disabled={busy}
@@ -651,18 +649,7 @@ export default function CampusApp() {
         <main>
           {tab === "today" ? (
             <div className={`today-page ${result ? "has-result" : ""}`}>
-              <section className="hero">
-                <div className="hero-kicker">
-                  <span /> FOR YOUR NEXT GOOD MEAL
-                </div>
-                <h1>
-                  今天<span className="hero-red">吃什么</span>？
-                  <span className="hero-spark">✳</span>
-                </h1>
-                <p className="hero-description">
-                  把纠结留给我，把好好吃饭留给你。
-                </p>
-              </section>
+              <MealHeading />
               <section className="composer-section" aria-label="饮食推荐需求">
                 {mode === "demo" && (
                   <div className="demo-notice">
@@ -711,10 +698,10 @@ export default function CampusApp() {
                     <span className="composer-hint">
                       <Sparkles size={15} />
                       {busy
-                        ? "正在筛选这一餐的好选择…"
+                        ? "正在查找菜品…"
                         : mode === "demo"
                           ? "从网络历史示例菜单中选择"
-                          : "从你的口味，找到这一餐的答案"}
+                          : "可填写预算、口味和忌口"}
                     </span>
                     <div className="composer-actions">
                       <VoiceButton voice={voice} disabled={busy} />
@@ -862,7 +849,7 @@ export default function CampusApp() {
                   <ShieldCheck size={12} />
                   {mode === "demo"
                     ? "演示与真实菜单分开，真实推荐只使用人工确认的数据。"
-                    : "真实菜单 · 明确预算 · 尊重忌口"}
+                    : "校园菜单"}
                   <span>Enter 发送 / Shift + Enter 换行</span>
                 </div>
               </section>
@@ -899,7 +886,7 @@ export default function CampusApp() {
                       <span className="prompt-icon">
                         <Wallet size={19} />
                       </span>
-                      <strong>月底也要好好吃</strong>
+                      <strong>想吃米饭</strong>
                       <p>20 元以内，想吃一份米饭</p>
                       <ArrowUpRight size={17} />
                     </button>
@@ -911,7 +898,7 @@ export default function CampusApp() {
                         <Leaf size={19} />
                       </span>
                       <strong>今天不想吃面</strong>
-                      <p>15 元以内，换一点新选择</p>
+                      <p>预算 15 元以内</p>
                       <ArrowUpRight size={17} />
                     </button>
                     <button
@@ -921,8 +908,8 @@ export default function CampusApp() {
                       <span className="prompt-icon">
                         <Utensils size={19} />
                       </span>
-                      <strong>选择困难，交给你</strong>
-                      <p>25 元以内，替我挑三个选择</p>
+                      <strong>帮我选三道菜</strong>
+                      <p>预算 25 元以内</p>
                       <ArrowUpRight size={17} />
                     </button>
                   </div>
@@ -961,7 +948,7 @@ export default function CampusApp() {
                       </div>
                       <h2>
                         {result.status === "ok"
-                          ? result.recommendationType==="bundle"?"按你的预设，搭好这一餐":"这一餐，试试这些"
+                          ? result.recommendationType==="bundle"?"推荐套餐":"推荐菜品"
                           : result.status === "clarify"
                             ? "先定一个小预算"
                             : "再找一个好选择"}
@@ -1017,7 +1004,7 @@ export default function CampusApp() {
                       <Soup size={34} />
                       <p>
                         {result.status === "clarify"
-                          ? "给我一个范围，少一点纠结。"
+                          ? "请填写每餐预算。"
                           : "保留你的偏好，调整后再试一次。"}
                       </p>
                       {result.status === "empty" && (
@@ -1057,12 +1044,11 @@ export default function CampusApp() {
           ) : tab === "favorites" ? (
             <section className="collection-page">
               <div className="collection-header">
-                <div className="results-eyebrow">YOUR LITTLE FOOD LIST</div>
-                <h1>把喜欢的，留给下一餐。</h1>
+                <h1>我的收藏</h1>
                 <p>收藏保存在当前浏览器，示例与真实菜单都有清晰标注。</p>
               </div>
               <div className="collection-toolbar">
-                <span>{favorites.length} 个好选择</span>
+                <span>{favorites.length} 道菜</span>
                 {favorites.length > 0 && (
                   <button
                     className="text-button"
@@ -1083,7 +1069,7 @@ export default function CampusApp() {
                 <div className="large-empty">
                   <Bookmark size={36} />
                   <h2>好吃的灵感，还在路上。</h2>
-                  <p>推荐卡片上的收藏按钮，可以留住你的下一餐。</p>
+                  <p>点击菜品卡片上的书签即可收藏。</p>
                   <button
                     className="primary-button"
                     onClick={() => navigate("today")}
@@ -1096,8 +1082,7 @@ export default function CampusApp() {
           ) : (
             <section className="collection-page">
               <div className="collection-header">
-                <div className="results-eyebrow">A LITTLE MEAL JOURNAL</div>
-                <h1>每次纠结，都有迹可循。</h1>
+                <h1>推荐历史</h1>
                 <p>最近 30 次推荐保存在当前浏览器，点击即可回看。</p>
               </div>
               <div className="collection-toolbar">
@@ -1207,13 +1192,6 @@ export default function CampusApp() {
             </section>
           )}
         </main>
-        <footer className="page-footer">
-          <span>
-            今天吃什么 <span className="footer-star">✳</span>{" "}
-            好好吃饭，好好生活。
-          </span>
-          <span>认真对待每一餐</span>
-        </footer>
       </div>
       {toast && (
         <div className="toast" role="status">

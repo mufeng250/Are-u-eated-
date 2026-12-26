@@ -1,0 +1,328 @@
+/* Shared motion for the public pages. Preserve the layout while an element enters. */
+:root {
+  --meal-ease: cubic-bezier(.2,.75,.23,1);
+  --meal-line: #eee6e2;
+  --meal-shadow: 0 8px 28px #57352a0d, 0 2px 5px #57352a04;
+  --meal-radius: 16px;
+}
+@keyframes meal-enter {
+  from { opacity: 0; translate: 0 9px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes meal-fade { from { opacity: 0; } }
+@keyframes meal-pop {
+  0% { scale: .9; }
+  48% { scale: 1.1; }
+  100% { scale: 1; }
+}
+@keyframes meal-layer {
+  from { opacity: 0; scale: .974; translate: 0 12px; }
+}
+@keyframes letter-rise {
+  from { opacity: 0; transform: translateY(.32em) rotate(6deg); }
+  72% { opacity: 1; transform: translateY(-.025em); }
+  to { transform: none; }
+}
+@keyframes letter-float { 50% { translate: 0 -1.8px; } }
+@keyframes star-drift {
+  0%,100% { translate: 0 0; rotate: -9deg; }
+  48% { translate: 3px -6px; rotate: 14deg; }
+}
+@keyframes ink-stroke { from { scale: 0 1; } }
+.meal-heading h1 { margin: 0; white-space: nowrap; }
+.meal-letters, .meal-letters span { display: inline-block; }
+.meal-letters > span:not(.hero-red), .meal-letters .hero-red span {
+  animation: letter-rise .43s var(--meal-ease) var(--start,0s) backwards;
+}
+.meal-letters > span:nth-child(2) { --start: 75ms; }
+.meal-letters .hero-red span {
+  --start: 150ms;
+  animation-name: letter-rise, letter-float;
+  animation-duration: .43s, 3.6s;
+  animation-delay: var(--start), var(--float-start,.75s);
+  animation-timing-function: var(--meal-ease), ease-in-out;
+  animation-iteration-count: 1, infinite;
+}
+.meal-letters .hero-red span:nth-child(2) { --start: 225ms; --float-start: 1.12s; }
+.meal-letters .hero-red span:nth-child(3) { --start: 300ms; --float-start: 1.49s; }
+.meal-letters > span:last-child { --start: 375ms; }
+.meal-letters .hero-red::after {
+  transform-origin: left;
+  animation: ink-stroke .45s var(--meal-ease) .44s backwards;
+}
+.meal-heading .hero-spark {
+  animation: meal-fade .35s .48s backwards, star-drift 5.4s ease-in-out infinite;
+}
+.agent-home .hero.meal-heading { padding-bottom: 78px; }
+.agent-home .hero:has(+ .composer-section .demo-notice) { padding-bottom: 28px; }
+.agent-home .composer-section .demo-notice { margin-bottom: 60px; }
+.agent-home-composer { position: relative; }
+.agent-home-composer .prompt-field { display: contents; }
+.agent-home .prompt-field .agent-examples {
+  position: absolute;
+  inset: auto -4px calc(100% + 10px);
+  justify-content: safe center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px 4px;
+  margin: 0;
+  gap: 8px;
+  scroll-snap-type: x proximity;
+}
+.agent-home .prompt-field .agent-examples button {
+  flex: none;
+  scroll-snap-align: start;
+  padding: 7px 12px;
+  border: 1px solid #f1dcd3;
+  background: #fffaf7;
+  color: #815944;
+  font-size: 12px;
+  animation: meal-enter .25s var(--meal-ease) backwards;
+  transition: transform .2s var(--meal-ease), background .2s, border-color .2s, box-shadow .2s;
+}
+.agent-examples button:nth-child(2) { animation-delay: 40ms !important; }
+.agent-examples button:nth-child(3) { animation-delay: 80ms !important; }
+.agent-home .prompt-field .agent-examples button:is(:hover,:focus-visible) {
+  transform: translateY(-2px);
+  color: var(--red-dark);
+  border-color: #edaa9d;
+  box-shadow: 0 3px 6px #db504213;
+  background: #fff3ef;
+}
+.agent-home .agent-type-switch { position: relative; isolation: isolate; }
+.agent-home .agent-type-switch::before {
+  position: absolute;
+  content: "";
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 4px);
+  border-radius: 7px;
+  background: white;
+  box-shadow: 0 1px 6px #49331516;
+  transition: transform .26s var(--meal-ease);
+  z-index: -1;
+}
+.agent-home .agent-type-switch:has(button:last-child.active)::before { transform: translateX(calc(100% + 2px)); }
+.agent-home .agent-type-switch button { min-width: 88px; justify-content: center; }
+.agent-home .agent-home-tools .agent-type-switch button.active { background: transparent; box-shadow: none; }
+.agent-home .agent-home-tools .agent-type-switch button b { font-size: 12.5px; }
+.composition-slide {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .26s var(--meal-ease), opacity .2s, visibility .26s;
+}
+.composition-slide > div { min-height: 0; overflow: hidden; }
+.composition-slide[inert] { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+.agent-home .agent-composition p.agent-hint { margin-top: 8px; }
+.commerce-shell .menu-wait { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.agent-home .photo-body :is(.vision-preview-card small,.vision-run-side small,.vision-drop small,.vision-demo-note) { font-size: 12px; }
+.agent-home .vision-search .photo-body .vision-progress b { font-size: 13px; }
+.agent-home .agent-counter { transition: background .2s, border-color .2s; }
+.agent-home .agent-composition .agent-counter button { width: 26px; height: 26px; }
+.agent-home .agent-home-footnote { font-size: 11.5px; }
+.agent-home .vision-search {
+  margin-top: 14px;
+  padding: 0;
+  background: white;
+  border-color: var(--meal-line);
+  border-radius: 14px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.vision-search:focus-within, .agent-home .vision-search:hover { border-color: #edc8bd; box-shadow: var(--meal-shadow); }
+.photo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  font-weight: 600;
+  font-size: 13px;
+}
+.photo-toggle small { margin-left: auto; font-weight: 400; color: #89796e; }
+.photo-toggle svg:first-child { color: var(--red); }
+.photo-toggle svg:last-child { color: #907e73; transition: transform .25s var(--meal-ease); }
+.photo-toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.photo-contents { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .28s var(--meal-ease), opacity .22s; }
+.photo-toggle[aria-expanded=true] + .photo-contents { grid-template-rows: 1fr; opacity: 1; }
+.photo-body { min-height: 0; min-width: 0; overflow: hidden; padding: 0 14px; }
+.photo-body::after { display: block; content: ""; height: 14px; }
+.vision-search .photo-body .vision-head-actions { padding: 0; justify-content: flex-end; }
+.vision-search .photo-body .vision-progress { align-items: center; background: #fffbf8; border-color: var(--meal-line); }
+.vision-search .photo-body .vision-drop small { font-size: 11px; }
+.agent-home .agent-rules[open] > :not(summary) { animation: meal-enter .25s var(--meal-ease); }
+
+/* The mark stays upright. Only the grains orbit, on a tilted ellipse. */
+@keyframes grain-spin { to { transform: rotate(360deg); } }
+@keyframes steam-rise { 50% { translate: 0 -1px; opacity: .55; } }
+.route-wait { min-height: 70dvh; display: grid; place-items: center; }
+.bowl-loader {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  aspect-ratio: 1;
+  color: var(--red);
+}
+.route-wait .bowl-loader { width: 92px; }
+.bowl-loader > svg { width: 54%; height: 54%; }
+.bowl-loader > svg path:nth-last-child(-n+3) { animation: steam-rise 1.8s ease-in-out infinite; }
+.rice-orbit { position: absolute; inset: 4%; transform: rotate(-24deg) scaleY(.78); }
+.rice-orbit i { position: absolute; inset: 0; animation: grain-spin 2s linear infinite; }
+.rice-orbit i::before {
+  content: ""; display: block; margin: auto; width: 15%; height: 9%;
+  background: currentColor; border-radius: 65% 40%; transform: rotate(28deg);
+}
+.rice-orbit i:nth-child(2) { animation-delay: -.67s; color: #f69475; }
+.rice-orbit i:nth-child(3) { animation-delay: -1.33s; color: #e8694f; }
+.composer-wait, .workflow-heading { display: inline-flex; align-items: center; gap: 9px; }
+.composer-wait { font-size: 11px; color: #887469; }
+.composer-wait .bowl-loader { width: 36px; }
+.agent-workflow .workflow-heading h2 { margin: 0; }
+@media (max-width: 600px) {
+  .agent-home .hero.meal-heading { padding-bottom: 68px; }
+  .agent-home .agent-home-tools .agent-type-switch button { min-width: 0; }
+  .agent-home .prompt-field .agent-examples button { font-size: 12px; }
+  .agent-home .agent-composition-grid { grid-template-columns: repeat(6, minmax(0,1fr)); }
+  .agent-home .agent-counter { grid-column: span 2; }
+  .agent-home .agent-counter:nth-child(n+4) { grid-column: span 3; }
+  .agent-home .agent-composition .agent-counter button { width: 28px; height: 28px; }
+  .composer-wait { font-size: 0; gap: 0; }
+}
+
+
+/* Public surfaces. Keep transforms off containers with fixed descendants. */
+:is(.app-shell, .meal-map, .floating-cart-root, .login-overlay, .api-settings-backdrop)
+  :is(button, a):focus-visible { outline: 2px solid #d34b3b; outline-offset: 3px; }
+:is(.app-shell, .meal-map, .floating-cart-root, .login-overlay, .api-settings-backdrop)
+  button:not(:disabled) { cursor: pointer; }
+:is(.app-shell, .meal-map, .floating-cart-root, .login-overlay, .api-settings-backdrop)
+  button:active:not(:disabled) { scale: .97; }
+:is(.app-shell, .meal-map, .floating-cart-root, .login-overlay, .api-settings-backdrop)
+  :is(.primary-button,.submit-button,.secondary-button,.voice-button,.filter-select,.quantity-plus,.cart-launcher,.icon-button) {
+  transition: background-color .18s, color .18s, border-color .18s, box-shadow .2s, scale .18s, translate .2s var(--meal-ease);
+}
+.app-shell .sidebar, .app-shell .main-shell { transition-duration: .26s; transition-timing-function: var(--meal-ease); }
+.app-shell:not(.sidebar-collapsed) .sidebar .nav-item { animation: meal-enter .25s var(--meal-ease) backwards; }
+.app-shell .nav-item > svg, .submit-button svg:not(.spin) { transition: translate .22s var(--meal-ease); }
+:is(.store-card,.store-menu-item,.food-card,.personal-card,.agent-plan-card,.agent-dish,.bundle-card,.history-item,.commerce-box,.dish-hero,.dish-community) {
+  border-radius: var(--meal-radius);
+  transition: translate .23s var(--meal-ease), transform .23s var(--meal-ease), border-color .2s, box-shadow .23s, background-color .2s;
+}
+:is(.store-card,.food-card,.personal-card,.agent-plan-card,.agent-dish,.bundle-card,.history-item,.order-list-item,.dish-intro,.dish-community,.collection-header,.commerce-hero,.meal-map > header,.meal-map > section) {
+  animation: meal-enter .33s var(--meal-ease) backwards;
+}
+:is(.store-card,.food-card,.personal-card,.agent-plan-card,.agent-dish,.bundle-card,.history-item,.order-list-item,.app-shell .nav-item):nth-child(2) { animation-delay: .045s; }
+:is(.store-card,.food-card,.personal-card,.agent-plan-card,.agent-dish,.bundle-card,.history-item,.order-list-item,.app-shell .nav-item):nth-child(3) { animation-delay: .09s; }
+:is(.store-card,.food-card,.personal-card,.history-item,.order-list-item,.app-shell .nav-item):nth-child(n+4) { animation-delay: .135s; }
+:is(.store-cover,.menu-image,.personal-cover,.food-photo,.dish-visual,.agent-plan-thumb) { overflow: hidden; }
+:is(.store-cover,.menu-image,.personal-cover,.food-photo,.dish-visual,.agent-plan-thumb) img { transition: scale .42s var(--meal-ease); }
+.dish-visual img { animation: meal-fade .32s ease-out; }
+.save-button.saved svg, .reaction-button.active svg { animation: meal-pop .32s var(--meal-ease); fill: currentColor; }
+.meal-map .route-end { transform-origin: center; transform-box: fill-box; animation: meal-pop .36s var(--meal-ease); }
+.meal-map button { transition: border-color .2s, background-color .2s, scale .16s; }
+.meal-map [role=listbox], .account-popover, .start-picker, .cart-panel, .email-dialog, .api-settings-dialog, .payment-dialog {
+  animation: meal-layer .26s var(--meal-ease);
+}
+.cart-panel { transform-origin: bottom right; }
+:is(.login-overlay,.payment-overlay,.api-settings-backdrop,.start-picker-overlay,.cart-backdrop,.sidebar-scrim) {
+  animation: meal-fade .2s ease-out;
+  backdrop-filter: blur(4px);
+}
+.app-shell .agent-home .agent-rules {
+  padding: 0;
+  border: 1px solid var(--meal-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.app-shell .agent-home .agent-rules summary { padding: 14px 16px; font-size: 13px; margin: 0; }
+.agent-rules summary svg { color: var(--red); }
+.app-shell .agent-home .agent-rules[open] { padding: 0 16px 16px; }
+.app-shell .agent-home .agent-rules[open] summary { padding-inline: 0; }
+.meal-flight {
+  pointer-events: none;
+  position: fixed;
+  z-index: 65;
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 3px 10px #5f221d33;
+}
+.paid-check path { stroke-dasharray: 26; animation: draw-check .46s var(--meal-ease); }
+@keyframes draw-check { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+@media (hover: hover) and (pointer: fine) {
+  :is(.store-card,.food-card,.personal-card,.agent-plan-card,.agent-dish,.bundle-card,.order-list-item,.history-item):hover {
+    translate: 0 -3px;
+    transform: none;
+    border-color: #ead2c8;
+    box-shadow: var(--meal-shadow);
+  }
+  :is(.store-cover,.menu-image,.personal-cover,.food-photo,.dish-visual,.agent-plan-thumb):hover img { scale: 1.045; }
+  .app-shell .nav-item:hover > svg { translate: 2px 0; }
+  .submit-button:hover:not(:disabled) svg:not(.spin) { translate: 0 -2px; }
+  .cart-launcher:hover, .app-shell .primary-button:not(:disabled):hover { translate: 0 -2px; }
+  .meal-map button:not(:disabled):hover { border-color: var(--red) !important; }
+}
+@media (max-width: 680px) {
+  .cart-panel { transform-origin: bottom center; }
+  .agent-home-composer textarea, .agent-rules-text { font-size: 16px; }
+  .app-shell .today-page { padding-bottom: 114px; }
+  .agent-home .agent-home-tools .agent-type-switch button { padding: 9px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rice-orbit { display: none; }
+  :is(.app-shell, .floating-cart-root, .meal-map) :is(button,.nav-item > svg,.store-card,.personal-card,.agent-plan-card,.agent-dish,.food-card,.history-item,.order-list-item,.bundle-card) { translate: none !important; }
+  .agent-home .prompt-field .agent-examples button:is(:hover,:focus-visible) { transform: none; }
+  :is(.store-cover,.menu-image,.personal-cover,.food-photo,.dish-visual,.agent-plan-thumb):hover img { scale: 1; }
+}
+
+.agent-home .agent-home-filters :is(.filter-select, .fulfillment-toggle button) { font-size: 12px; min-height: 37px; }
+.agent-home .agent-home-filters .filter-select { gap: 7px; }
+.agent-home .agent-home-filters .reset-filters span { display: none; }
+.agent-home .agent-composition .agent-counter > span,
+.agent-home .agent-composition .agent-composition-head small,
+.agent-home .agent-composition p.agent-hint,
+.agent-home .agent-home-footnote .agent-link-button { font-size: 12px; }
+.agent-home .agent-composition .agent-composition-head span,
+.agent-home .agent-composition .agent-counter b { font-size: 14px; }
+.agent-home .agent-home-composer .composer-hint { font-size: 12px; }
+html:has(.floating-cart-root) { scroll-padding-bottom: 96px; }
+@media (min-width: 761px) and (max-width: 1520px) {
+  .cart-launcher { padding: 15px 18px; right: 20px; }
+  .cart-launcher > small { display: none; }
+  .cart-panel { right: 20px; }
+}
+@media (max-width: 760px) {
+  .agent-home .agent-home-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    min-width: 0;
+  }
+  .agent-home .agent-home-filters :is(.filter-select,.fulfillment-toggle button,.reset-filters) { min-height: 40px; }
+  .agent-home .agent-home-filters .filter-select { min-width: 0; justify-content: flex-start; padding-inline: 10px; }
+  .agent-home .agent-home-filters .filter-select svg:last-child { margin-left: auto; }
+  .agent-home .agent-home-filters .fulfillment-toggle button { flex: 1; justify-content: center; padding-inline: 3px; }
+  .agent-home .agent-home-filters .reset-filters { display: flex; justify-content: center; align-items: center; gap: 6px; font-size: 12px; color: #8c766a; }
+  .agent-home .agent-home-filters .reset-filters span { display: inline; }
+  .agent-home .agent-home-composer textarea { font-size: 16px; line-height: 1.55; }
+  .agent-home .prompt-field .agent-examples { mask-image: linear-gradient(to right, black 95%, transparent); }
+  body:has(.today-page textarea:focus) .cart-launcher[aria-expanded=false] { visibility: hidden; }
+  .agent-home .agent-composition .agent-counter > div { gap: 3px; }
+  .agent-home .agent-composition .agent-counter { padding-inline: 1px; }
+  .agent-home .agent-composition .agent-counter button { padding: 0; }
+  .agent-home .agent-composition .agent-hint { line-height: 1.6; }
+}
+@media (max-width: 374px) {
+  .agent-home .agent-composition .agent-composition-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .agent-home .agent-composition .agent-counter { grid-column: auto; }
+  .agent-home .agent-composition .agent-counter:last-child { grid-column: span 2; }
+  .agent-home .agent-home-composer .composer-hint { display: none; }
+  .agent-home .composer-actions { margin-left: auto; }
+  .agent-home .agent-home-filters .filter-select { gap: 3px; padding-inline: 5px; }
+}

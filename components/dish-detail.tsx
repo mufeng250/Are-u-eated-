@@ -1,4 +1,5 @@
 "use client";
+import { BowlLoader } from "./meal-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -207,18 +208,18 @@ export default function DishDetail({
           <header className="dish-header">
             <div className="dish-nav-heading">
               <SidebarToggle sidebar={sidebar} />
-              <span>这一餐的好选择</span>
+              <span>菜品详情</span>
             </div>
             <div className="dish-header-actions">
               <Link className="text-button" href={returnHref}>
                 <ArrowLeft size={15} />
-                返回这一餐
+                返回推荐
               </Link>
             </div>
           </header>
           {loading ? (
             <div className="detail-loading" role="status">
-              <LoaderCircle className="spin" size={26} />
+              <BowlLoader />
               正在找回这道菜的资料…
             </div>
           ) : !dish ? (
@@ -256,7 +257,6 @@ export default function DishDetail({
                   </span>
                 </div>
                 <div className="dish-intro">
-                  <p className="detail-kicker">A DISH, A LITTLE STORY</p>
                   <div className="dish-mode">
                     {mode === "demo" ? "网络历史示例" : "真实校园菜单"}
                   </div>
@@ -307,10 +307,9 @@ export default function DishDetail({
               <section className="dish-community">
                 <div className="detail-section-heading">
                   <div>
-                    <p className="detail-kicker">TASTE, TOGETHER</p>
                     <h2>你吃起来，是什么感觉？</h2>
                     <p className="detail-muted">
-                      留下真实感受，帮下一位同学选好这一餐。
+                      选择最多三个口味标签。
                     </p>
                   </div>
                   <MessageCircle size={29} strokeWidth={1.3} />
@@ -462,7 +461,7 @@ export default function DishDetail({
                 </p>
               </section>
               <section className="dish-provenance">
-                <p className="detail-kicker">KNOW WHAT YOU EAT</p>
+
                 <h2>每道菜，都有出处。</h2>
                 <p>{dish.source_label}</p>
                 {dish.source_date && <p>资料发布日期：{dish.source_date}</p>}
@@ -490,9 +489,6 @@ export default function DishDetail({
               </section>
             </>
           )}
-          <footer className="dish-footer">
-            今天吃什么 ✳ 好好吃饭，好好生活。
-          </footer>
         </main>
       </div>
     </div>

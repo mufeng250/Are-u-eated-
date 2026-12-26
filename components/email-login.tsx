@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mail, X, LoaderCircle, ArrowRight } from "lucide-react";
 import { newPassword } from "@/lib/auth-input";
 export type Viewer = { id: string; email: string };
@@ -23,6 +23,14 @@ export default function EmailLogin({ onClose, onLogin }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [countdown, setCountdown] = useState(0);
+  const emailInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    emailInput.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
   const needsNewPassword = mode === "register" || mode === "reset";
   useEffect(() => {
     const id = setInterval(() => setCountdown((x) => Math.max(0, x - 1)), 1000);
@@ -72,7 +80,7 @@ export default function EmailLogin({ onClose, onLogin }: {
     <section className="email-dialog" role="dialog" aria-modal="true" aria-labelledby="email-login-title">
       <button className="icon-button dialog-close" aria-label="关闭登录" disabled={busy} onClick={onClose}><X size={20} /></button>
       <div className="detail-mark"><Mail size={24} /></div>
-      <p className="detail-kicker">YOUR TASTE MATTERS</p>
+
       <h2 id="email-login-title">{title}</h2>
       <p className="detail-muted">{mode === "register" ? "验证邮箱并设置密码，注册成功后自动登录。" : mode === "reset" ? "验证邮箱后设置新密码，也适用于之前只用验证码登录的账号。" : "使用邮箱密码或验证码登录，评价可以跨设备保留。"}</p>
       {(mode === "password" || mode === "login") && <div className="auth-tabs" role="tablist" aria-label="登录方式">
@@ -81,7 +89,7 @@ export default function EmailLogin({ onClose, onLogin }: {
       </div>}
       <form onSubmit={(e) => { e.preventDefault(); void (mode !== "password" && !sent ? send() : submit()); }}>
         <label className="detail-field">邮箱
-          <input autoFocus type="email" autoComplete="username" maxLength={254} value={email} disabled={busy || sent} placeholder="你的邮箱地址" required onChange={(e) => setEmail(e.target.value)} />
+          <input ref={emailInput} type="email" autoComplete="username" maxLength={254} value={email} disabled={busy || sent} placeholder="你的邮箱地址" required onChange={(e) => setEmail(e.target.value)} />
         </label>
         {mode !== "password" && sent && <>
           <p className="detail-note" role="status">验证码已发送，请查看邮箱及垃圾邮件，10分钟内有效。</p>

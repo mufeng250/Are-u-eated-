@@ -25,13 +25,13 @@ export default function PersonalizedPicks({mode,constraints,onLeave}:{mode:"live
     return()=>controller.abort();
   },[owner,ready,mode,key,revision]);
   const shown=result?.owner===owner&&result.scope===scope?result:null;
-  return <section className="personal-picks" aria-label="猜你喜欢"><header><div><span className="detail-kicker">FOR YOU</span><h2><Heart size={19}/>猜你喜欢</h2></div><span>{mode==="demo"?"网络历史示例":"校园菜单"}</span></header>
-    <p className="personal-caption">{shown?.personalization.reason||(loading?"正在挑选…":"根据当前筛选，为你找点好吃的")} · 价格与食材以菜单资料为准</p>
+  return <section className="personal-picks" aria-label="猜你喜欢"><header><div><h2><Heart size={19}/>猜你喜欢</h2></div><span>{mode==="demo"?"网络历史示例":"校园菜单"}</span></header>
+    <p className="personal-caption">{shown?.personalization?.reason||(loading?"正在挑选…":"按当前条件筛选")} · 价格与食材以菜单资料为准</p>
     {!user&&<button className="text-button" onClick={openLogin}>登录后，推荐会参考你的喜好 →</button>}
     {error&&<p role="alert">{error}<button className="text-button" onClick={()=>setRevision(n=>n+1)}>重试</button></p>}
     {loading&&!error&&<p role="status" className="personal-caption">正在读取菜单与推荐记录…</p>}
     {shown&&!shown.items.length&&<p className="personal-caption">当前菜单没有符合筛选条件的菜品，可以调整预算、食堂或口味。</p>}
-    <div className="personal-grid">{shown?.items.map(d=><article className="personal-card" key={d.id}><Link href={`/dishes/${d.id}?mode=${mode}`} onClick={onLeave} className="personal-cover">{d.image_url?<Image src={d.image_url} alt={`${d.name}菜品示意图`} width={360} height={248} sizes="(max-width: 800px) 45vw, 280px" quality={72} unoptimized={mode==="demo"||d.image_url.startsWith("/demo-food/")}/>:<span><Store size={26}/>暂无图片</span>}</Link><div className="personal-card-copy"><Link href={`/dishes/${d.id}?mode=${mode}`} onClick={onLeave}><strong>{d.name}</strong></Link><span className="personal-price">¥{d.price}</span>{constraints.spice!=="any"&&!d.spice&&d.category!=="drink"&&<small className="spice-pending">辣度待确认 · 请询问窗口</small>}<small>{d.canteen} · {d.location||"窗口待补充"}</small><p>{shown.personalization.active?d.personalReason:"换个选择，看看这道菜"}</p><Link href={`/shop/${d.id}?mode=${mode}`} onClick={onLeave}>进店选菜 <ArrowUpRight size={13}/></Link></div></article>)}</div>
+    <div className="personal-grid">{shown?.items.map(d=><article className="personal-card" key={d.id}><Link href={`/dishes/${d.id}?mode=${mode}`} onClick={onLeave} className="personal-cover">{d.image_url?<Image src={d.image_url} alt={`${d.name}菜品示意图`} width={360} height={248} sizes="(max-width: 800px) 45vw, 280px" unoptimized={mode==="demo"||d.image_url.startsWith("/demo-food/")}/>:<span><Store size={26}/>暂无图片</span>}</Link><div className="personal-card-copy"><Link href={`/dishes/${d.id}?mode=${mode}`} onClick={onLeave}><strong>{d.name}</strong></Link><span className="personal-price">¥{d.price}</span>{constraints.spice!=="any"&&!d.spice&&d.category!=="drink"&&<small className="spice-pending">辣度待确认 · 请询问窗口</small>}<small>{d.canteen} · {d.location||"窗口待补充"}</small><p>{shown.personalization.active?d.personalReason:"换个选择，看看这道菜"}</p><Link href={`/shop/${d.id}?mode=${mode}`} onClick={onLeave}>进店选菜 <ArrowUpRight size={13}/></Link></div></article>)}</div>
   </section>;
 }
 
